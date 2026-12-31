@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible Tadpole bug.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a reproducible bug. Ask questions in [Tadpole Discussions](https://github.com/HumbleDigital/Tadpole/discussions) or [Humble Digital Discussions](https://github.com/orgs/HumbleDigital/discussions).
+        Do not paste RPC URLs with credentials, API keys, or other secrets.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What failed, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Commands, flags, and inputs. Redact secrets.
+      render: bash
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Tadpole version or git commit.
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      placeholder: "24.x"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: stderr or other output. Redact secrets.
+      render: shell
+    validations:
+      required: false

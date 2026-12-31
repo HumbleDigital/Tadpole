@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tadpole Discussions
+    url: https://github.com/HumbleDigital/Tadpole/discussions
+    about: Ask questions, share ideas, and post show-and-tell.
+  - name: Humble Digital Discussions
+    url: https://github.com/orgs/HumbleDigital/discussions
+    about: Ask questions that span Humble Digital tools.

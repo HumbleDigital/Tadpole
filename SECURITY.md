@@ -1,40 +1,30 @@
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright Humble Digital LLC
+-->
+
 # Security Policy
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-If you believe you have found a security vulnerability in **TADPOLE**, please report it responsibly.
+Do not open a public GitHub issue for a security report.
 
-**Do NOT open a public GitHub issue for security-sensitive findings.**
+Report privately through [GitHub Security Advisories](https://github.com/HumbleDigital/Tadpole/security/advisories/new) or by email to `humbledigital+security@mail.grokbot.com`.
 
-Instead, contact:
+Include a description of the issue, steps to reproduce it, the affected version or commit, and any relevant logs.
 
-- 📧 Email: SummonTheWarlord@pm.me
-  
-Please include:
-- A clear description of the issue
-- Steps to reproduce (if applicable)
-- The affected version or commit
-- Any relevant logs or screenshots
+The maintainers aim to acknowledge a report within 48 hours.
+
+## Threat model
+
+Tadpole is a read-only Solana pool data tool. It does not sign transactions, load wallets, or hold private keys.
+
+RPC URLs come from `TADPOLE_RPC_URL`, then `RPC_URL`. The optional SolanaTracker key comes from `SOLANATRACKER_DATA_API_KEY`. Tadpole redacts credentials in those values from logs, errors, ticks, events, and recordings.
+
+Tadpole reads the process environment. It does not load `.env` on its own.
 
 ## Scope
 
-This project is currently **pre-production / experimental**.
+Reports about credential leaks, redaction failures, unexpected network writes, and supply-chain risks are in scope.
 
-Security reports related to:
-- Private key handling
-- RPC interactions
-- Data integrity
-- Supply-chain risks
-- Unexpected fund movement (future versions)
-
-are especially appreciated.
-
-## Response Expectations
-
-- We will acknowledge receipt when possible.
-- Fix timelines depend on severity and project bandwidth.
-- No bug bounties are offered at this time.
-
-## Responsible Disclosure
-
-We ask that you give us a reasonable opportunity to investigate and address reported issues before public disclosure.
+No bug bounty is offered.
