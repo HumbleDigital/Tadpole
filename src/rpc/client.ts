@@ -26,6 +26,24 @@ export type AccountInfoResult = {
   readonly data: Uint8Array;
 };
 
+export type MultipleAccountsResult = {
+  readonly slot: bigint;
+  readonly accounts: ReadonlyArray<AccountInfoResult | null>;
+};
+
+export type AccountNotification = {
+  readonly slot: bigint;
+  readonly account: AccountInfoResult | null;
+};
+
+export type SubscriptionConnection = {
+  subscribeAccount(
+    account: Address,
+    options?: { abortSignal?: AbortSignal },
+  ): Promise<AsyncIterable<AccountNotification>>;
+  subscribeSlots(options?: { abortSignal?: AbortSignal }): Promise<AsyncIterable<bigint>>;
+};
+
 export type HttpTransportFactory = (url: string) => RpcTransport;
 export type SubscriptionTransportFactory = (url: string) => RpcSubscriptionsTransport;
 
@@ -40,10 +58,17 @@ export type ReadOnlyRpc = {
     account: Address,
     options?: { abortSignal?: AbortSignal },
   ): Promise<AccountInfoResult | null>;
+  getMultipleAccounts(
+    accounts: readonly Address[],
+    options?: { abortSignal?: AbortSignal },
+  ): Promise<MultipleAccountsResult>;
+  ping(options?: { abortSignal?: AbortSignal }): Promise<void>;
   subscribeAccount(
     account: Address,
     options?: { abortSignal?: AbortSignal },
   ): AsyncIterable<AccountInfoResult>;
+  openSubscriptionConnection(abortSignal: AbortSignal): SubscriptionConnection;
+  reportFailure(reason: string): void;
   onSwitch(listener: (event: ProviderSwitchEvent) => void): () => void;
   currentProvider(): RpcProviderId;
   close(): void;
@@ -52,6 +77,13 @@ export type ReadOnlyRpc = {
 type ProviderState = {
   active: RpcProviderId;
   consecutiveFailures: number;
+};
+
+type RpcAccountValue = {
+  readonly lamports: number | bigint;
+  readonly owner: Address;
+  readonly executable: boolean;
+  readonly data: unknown;
 };
 
 function toWsUrl(httpUrl: string): string {
@@ -92,6 +124,16 @@ function combineSignals(signals: readonly AbortSignal[]): AbortSignal {
   return AbortSignal.any([...live]);
 }
 
+function toAccountInfo(slot: bigint, value: RpcAccountValue): AccountInfoResult {
+  return {
+    slot,
+    lamports: BigInt(value.lamports),
+    owner: value.owner,
+    executable: value.executable,
+    data: decodeAccountData(value.data),
+  };
+}
+
 export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps = {}): ReadOnlyRpc {
   const clock = deps.clock ?? systemClock;
   const createHttpTransport = deps.createHttpTransport ?? defaultHttpTransport;
@@ -121,6 +163,11 @@ export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps =
   function emitSwitch(from: RpcProviderId, to: RpcProviderId, reason: string): void {
     const event: ProviderSwitchEvent = {
       type: 'providerSwitch',
+      version: 1,
+      pool: null,
+      venue: null,
+      slot: null,
+      tsMs: clock.now(),
       from,
       to,
       reason,
@@ -194,13 +241,16 @@ export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps =
     throw lastError ?? new RpcReadError('RPC read failed', { retryable: false });
   }
 
+  function rpcForActiveProvider() {
+    return createSolanaRpcFromTransport(createHttpTransport(currentUrl()));
+  }
+
   async function getAccountInfo(
     account: Address,
     options?: { abortSignal?: AbortSignal },
   ): Promise<AccountInfoResult | null> {
     return withRetry(options?.abortSignal, async (signal) => {
-      const rpc = createSolanaRpcFromTransport(createHttpTransport(currentUrl()));
-      const response = await rpc
+      const response = await rpcForActiveProvider()
         .getAccountInfo(account, {
           commitment: config.commitment as Commitment,
           encoding: 'base64',
@@ -209,13 +259,34 @@ export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps =
       if (!response.value) {
         return null;
       }
+      return toAccountInfo(BigInt(response.context.slot), response.value);
+    });
+  }
+
+  async function getMultipleAccounts(
+    accounts: readonly Address[],
+    options?: { abortSignal?: AbortSignal },
+  ): Promise<MultipleAccountsResult> {
+    return withRetry(options?.abortSignal, async (signal) => {
+      const response = await rpcForActiveProvider()
+        .getMultipleAccounts([...accounts], {
+          commitment: config.commitment as Commitment,
+          encoding: 'base64',
+        })
+        .send({ abortSignal: signal });
+      const slot = BigInt(response.context.slot);
       return {
-        slot: BigInt(response.context.slot),
-        lamports: BigInt(response.value.lamports),
-        owner: response.value.owner,
-        executable: response.value.executable,
-        data: decodeAccountData(response.value.data),
+        slot,
+        accounts: response.value.map((value) => (value ? toAccountInfo(slot, value) : null)),
       };
+    });
+  }
+
+  async function ping(options?: { abortSignal?: AbortSignal }): Promise<void> {
+    await withRetry(options?.abortSignal, async (signal) => {
+      await rpcForActiveProvider()
+        .getSlot({ commitment: config.commitment as Commitment })
+        .send({ abortSignal: signal });
     });
   }
 
@@ -242,13 +313,10 @@ export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps =
           .subscribe({ abortSignal: signal });
         noteSuccess();
         for await (const notification of notifications) {
-          yield {
-            slot: BigInt(notification.context.slot),
-            lamports: BigInt(notification.value.lamports),
-            owner: notification.value.owner,
-            executable: notification.value.executable,
-            data: decodeAccountData(notification.value.data),
-          };
+          if (!notification.value) {
+            continue;
+          }
+          yield toAccountInfo(BigInt(notification.context.slot), notification.value);
         }
         return;
       } catch (error) {
@@ -275,9 +343,62 @@ export function createReadOnlyRpc(config: TadpoleConfig, deps: ReadOnlyRpcDeps =
     }
   }
 
+  function openSubscriptionConnection(abortSignal: AbortSignal): SubscriptionConnection {
+    const subscriptions = createSolanaRpcSubscriptionsFromTransport(
+      createSubscriptionTransport(currentUrl()),
+    );
+    const connectionSignal = combineSignals([closed.signal, abortSignal]);
+
+    return {
+      async subscribeAccount(account, options) {
+        const signal = options?.abortSignal
+          ? combineSignals([connectionSignal, options.abortSignal])
+          : connectionSignal;
+        const notifications = await subscriptions
+          .accountNotifications(account, {
+            commitment: config.commitment as Commitment,
+            encoding: 'base64',
+          })
+          .subscribe({ abortSignal: signal });
+        return {
+          async *[Symbol.asyncIterator]() {
+            for await (const notification of notifications) {
+              const slot = BigInt(notification.context.slot);
+              yield {
+                slot,
+                account: notification.value ? toAccountInfo(slot, notification.value) : null,
+              };
+            }
+          },
+        };
+      },
+      async subscribeSlots(options) {
+        const signal = options?.abortSignal
+          ? combineSignals([connectionSignal, options.abortSignal])
+          : connectionSignal;
+        const notifications = await subscriptions.slotNotifications().subscribe({
+          abortSignal: signal,
+        });
+        return {
+          async *[Symbol.asyncIterator]() {
+            for await (const notification of notifications) {
+              yield BigInt(notification.slot);
+            }
+          },
+        };
+      },
+    };
+  }
+
   return {
     getAccountInfo,
+    getMultipleAccounts,
+    ping,
     subscribeAccount,
+    openSubscriptionConnection,
+    reportFailure(reason) {
+      noteFailure(reason);
+    },
     onSwitch(listener) {
       listeners.add(listener);
       return () => {

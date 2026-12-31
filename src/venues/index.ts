@@ -29,6 +29,7 @@ export { raydiumClmmAdapter, RAYDIUM_CLMM_PROGRAM_ID } from './raydiumClmm.js';
 export { raydiumCpmmAdapter, RAYDIUM_CPMM_PROGRAM_ID } from './raydiumCpmm.js';
 export { raydiumLaunchlabAdapter, RAYDIUM_LAUNCHLAB_PROGRAM_ID } from './raydiumLaunchlab.js';
 export { createVenueRegistry, DEFAULT_VENUE_ADAPTERS, type VenueRegistry } from './registry.js';
+export { migrationDestination, relatedPoolAccounts, type RelatedPoolAccounts } from './related.js';
 export {
   decodeMintDecimals,
   decodeTokenAccountAmount,

@@ -54,6 +54,10 @@ function fakeClock(random = 0.5): Clock & { sleeps: number[] } {
     sleep: async (ms) => {
       sleeps.push(ms);
     },
+    setTimeout: (handler, ms) => setTimeout(handler, ms),
+    clearTimeout: (handle) => {
+      clearTimeout(handle);
+    },
   };
 }
 
@@ -145,14 +149,29 @@ describe('createReadOnlyRpc', () => {
         });
       },
     });
+    const envelopes: Array<{
+      version: number;
+      pool: unknown;
+      venue: unknown;
+      slot: unknown;
+      tsMs: number;
+    }> = [];
     rpc.onSwitch((event) => {
       switches.push(`${event.from}->${event.to}`);
+      envelopes.push({
+        version: event.version,
+        pool: event.pool,
+        venue: event.venue,
+        slot: event.slot,
+        tsMs: event.tsMs,
+      });
     });
 
     const info = await rpc.getAccountInfo(ACCOUNT);
     expect(info?.lamports).toBe(10n);
     expect(rpc.currentProvider()).toBe('fallback');
     expect(switches).toEqual(['primary->fallback']);
+    expect(envelopes).toEqual([{ version: 1, pool: null, venue: null, slot: null, tsMs: 1_000 }]);
     expect(seen.some((url) => url.includes('fallback'))).toBe(true);
   });
 
@@ -182,6 +201,35 @@ describe('createReadOnlyRpc', () => {
     });
     expect('sendTransaction' in rpc).toBe(false);
     expect('signTransaction' in rpc).toBe(false);
+  });
+
+  it('reads multiple accounts and pings the active provider', async () => {
+    const methods: string[] = [];
+    const rpc = createReadOnlyRpc(testConfig(), {
+      clock: fakeClock(),
+      createHttpTransport: () =>
+        asTransport(async ({ payload }) => {
+          const method = (payload as { method: string }).method;
+          methods.push(method);
+          if (method === 'getSlot') {
+            return { jsonrpc: '2.0', id: '1', result: 9 };
+          }
+          return {
+            jsonrpc: '2.0',
+            id: '1',
+            result: {
+              context: { slot: 9 },
+              value: [accountResult().result.value, null],
+            },
+          };
+        }),
+    });
+    const multi = await rpc.getMultipleAccounts([ACCOUNT, OWNER]);
+    await rpc.ping();
+    expect(multi.slot).toBe(9n);
+    expect(multi.accounts[0]?.lamports).toBe(10n);
+    expect(multi.accounts[1]).toBeNull();
+    expect(methods).toEqual(['getMultipleAccounts', 'getSlot']);
   });
 
   it('returns null when the account is missing', async () => {

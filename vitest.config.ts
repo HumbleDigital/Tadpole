@@ -10,7 +10,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/venues/testkit.ts'],
+      exclude: ['src/**/*.test.ts', 'src/venues/testkit.ts', 'src/streamTestkit.ts'],
       reporter: ['text', 'json-summary'],
       thresholds: {
         lines: 80,

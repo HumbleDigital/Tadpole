@@ -14,16 +14,34 @@ export { redactText, redactUnknown, redactUrl } from './redact.js';
 export {
   createReadOnlyRpc,
   type AccountInfoResult,
+  type AccountNotification,
+  type MultipleAccountsResult,
   type ReadOnlyRpc,
   type ReadOnlyRpcDeps,
+  type SubscriptionConnection,
 } from './rpc/index.js';
+export {
+  createSubscriptionHub,
+  SubscriptionLimitError,
+  type SubscriptionHub,
+  type SubscriptionHubOptions,
+} from './subscriptions.js';
+export {
+  createPoolStream,
+  type PoolStream,
+  type PoolStreamEvent,
+  type PoolStreamOptions,
+} from './poolStream.js';
+export { installShutdownSignals, type SignalSource } from './shutdown.js';
 export type {
   ClosedEvent,
   Commitment,
+  ErrorEvent,
   GapEvent,
   LogLevel,
   MigratedEvent,
   OutputFormat,
+  PoolSnapshotEvent,
   PoolState,
   PoolTick,
   PoolTickV1,
