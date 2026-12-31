@@ -42,6 +42,8 @@ A conflicting `--json` flag with `--format` or `--output-format` is a usage erro
 
 A missing, truncated, or invalid `--record` / `--replay` file is a decode failure and exits `4`.
 
+A closed stdout reader, a clean SIGINT or SIGTERM stop, and the end of `watch --replay` exit `0`.
+
 ## Output
 
 An explicit output format always wins over TTY detection. Set it with `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the config file key `outputFormat`. `--json` is an alias for `--output-format ndjson` and for `--format ndjson`. When `--json` and an explicit `--format` or `--output-format` both appear with conflicting values, for example `--json --format text`, config resolution fails with a usage error. When they agree, for example `--json --format ndjson`, resolution succeeds. When the format is `text`, Tadpole writes text even if stdout is a pipe.

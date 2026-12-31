@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Humble Digital LLC
 
+import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Address } from '@solana/kit';
@@ -15,7 +16,9 @@ import {
   type ResolvedOutputFormat,
 } from './cliFormat.js';
 import { createCliLogger, type CliLogger } from './cliLog.js';
+import { attachCliStdout, mergeAbortSignals, type CliStdoutHandle } from './cliOutput.js';
 import { cliUsage, parseCli, type CliCommand } from './cliParse.js';
+import { installShutdownSignals } from './shutdown.js';
 import { runLiveWatch, runSnapshot } from './cliRuntime.js';
 import {
   decodePoolAccount,
@@ -236,121 +239,158 @@ function poolsFrom(command: CliCommand, config: TadpoleConfig): Address[] {
 }
 
 export async function runCli(deps: CliDeps): Promise<number> {
-  const stdout = deps.stdout ?? process.stdout;
+  const stdoutHandle: CliStdoutHandle | undefined = deps.stdout
+    ? undefined
+    : attachCliStdout(process.stdout);
+  const stdout = deps.stdout ?? stdoutHandle!.writer;
   const stderr = deps.stderr ?? process.stderr;
+  const shutdown = stdoutHandle ? new AbortController() : undefined;
+  const uninstallSignals = shutdown
+    ? installShutdownSignals(() => {
+        shutdown.abort();
+      })
+    : undefined;
+  const abortSignal = mergeAbortSignals(
+    mergeAbortSignals(deps.abortSignal, stdoutHandle?.abortSignal),
+    shutdown?.signal,
+  );
   const parsed = parseCli(deps.argv);
-  if (!parsed.ok) {
-    stderr.write(`${parsed.message}\n`);
-    return EXIT_USAGE;
-  }
-  if (parsed.kind === 'help') {
-    stdout.write(`${cliUsage()}\n`);
-    return EXIT_OK;
-  }
-
-  let logger: CliLogger | undefined;
   try {
-    const config = loadTadpoleConfig({
-      argv: deps.argv,
-      env: deps.env ?? {},
-      cwd: deps.cwd ?? process.cwd(),
-    });
-    logger = createCliLogger(config.logLevel, (chunk) => stderr.write(chunk));
-    const format = resolveOutputFormat(config.outputFormat, Boolean(stdout.isTTY));
-    const emit = (event: Parameters<typeof formatPipelineOutput>[0]): void => {
-      stdout.write(formatPipelineOutput(event, format));
-    };
-
-    if (parsed.name === 'demo') {
-      logger.info('Running Tadpole demo');
-      await runDemo({ output: emit });
+    if (!parsed.ok) {
+      stderr.write(`${parsed.message}\n`);
+      return EXIT_USAGE;
+    }
+    if (parsed.kind === 'help') {
+      stdout.write(`${cliUsage(parsed.command)}\n`);
       return EXIT_OK;
     }
 
-    if (parsed.name === 'discover') {
-      const mint = parsed.positionals[0];
-      if (!mint) {
-        throw new CliUsageError('discover requires a mint address');
+    let logger: CliLogger | undefined;
+    try {
+      const config = loadTadpoleConfig({
+        argv: deps.argv,
+        env: deps.env ?? {},
+        cwd: deps.cwd ?? process.cwd(),
+      });
+      logger = createCliLogger(config.logLevel, (chunk) => stderr.write(chunk));
+      const format = resolveOutputFormat(config.outputFormat, Boolean(stdout.isTTY));
+      const emit = (event: Parameters<typeof formatPipelineOutput>[0]): void => {
+        if (abortSignal?.aborted) return;
+        stdout.write(formatPipelineOutput(event, format));
+      };
+
+      if (parsed.name === 'demo') {
+        logger.info('Running Tadpole demo');
+        await runDemo({
+          output: emit,
+          ...(abortSignal ? { abortSignal } : {}),
+        });
+        return EXIT_OK;
       }
-      const client =
-        deps.discoverClient ?? (await createDiscoverClient(requireDiscoverKey(deps.env ?? {})));
-      const result = await discoverPools(mint, client);
-      if (format === 'ndjson') {
-        stdout.write(formatJsonLine(result));
-      } else {
-        stdout.write(`mint: ${result.mint}\n`);
-        for (const pool of result.pools) {
-          stdout.write(`pool=${pool.pool} market=${pool.market} quoteMint=${pool.quoteMint}\n`);
+
+      if (parsed.name === 'discover') {
+        const mint = parsed.positionals[0];
+        if (!mint) {
+          throw new CliUsageError('discover requires a mint address');
         }
+        const client =
+          deps.discoverClient ?? (await createDiscoverClient(requireDiscoverKey(deps.env ?? {})));
+        const result = await discoverPools(mint, client);
+        if (format === 'ndjson') {
+          stdout.write(formatJsonLine(result));
+        } else {
+          stdout.write(`mint: ${result.mint}\n`);
+          for (const pool of result.pools) {
+            stdout.write(`pool=${pool.pool} market=${pool.market} quoteMint=${pool.quoteMint}\n`);
+          }
+        }
+        return EXIT_OK;
       }
-      return EXIT_OK;
-    }
 
-    if (parsed.name === 'decode' || parsed.name === 'inspect') {
-      await runDecodeOrInspect(parsed, config, format, deps, stdout);
-      return EXIT_OK;
-    }
-
-    if (parsed.name === 'snapshot') {
-      const pool = poolsFrom(parsed, config)[0];
-      if (!pool) {
-        throw new CliUsageError('snapshot requires a pool address');
+      if (parsed.name === 'decode' || parsed.name === 'inspect') {
+        await runDecodeOrInspect(parsed, config, format, deps, stdout);
+        return EXIT_OK;
       }
-      await runSnapshot(config, pool, {
+
+      if (parsed.name === 'snapshot') {
+        const pool = poolsFrom(parsed, config)[0];
+        if (!pool) {
+          throw new CliUsageError('snapshot requires a pool address');
+        }
+        await runSnapshot(config, pool, {
+          emit,
+          ...(deps.rpcDeps ? { rpcDeps: deps.rpcDeps } : {}),
+        });
+        return EXIT_OK;
+      }
+
+      if (parsed.replay) {
+        const pools = parsed.positionals.length > 0 ? poolsFrom(parsed, config) : undefined;
+        try {
+          await replayWatch({
+            recordPath: parsed.replay,
+            config,
+            output: emit,
+            ...(pools ? { pools } : {}),
+            ...(abortSignal ? { abortSignal } : {}),
+          });
+        } catch (error) {
+          if (abortSignal?.aborted || stdoutHandle?.closed()) return EXIT_OK;
+          if (error instanceof RecordError) throw error;
+          throw new RecordError(error instanceof Error ? error.message : 'Replay failed');
+        }
+        return EXIT_OK;
+      }
+
+      const pools = poolsFrom(parsed, config);
+      logger.info(`Watching ${pools.length} pool(s)`);
+      await runLiveWatch(config, pools, {
         emit,
+        ...(parsed.record ? { recordPath: parsed.record } : {}),
         ...(deps.rpcDeps ? { rpcDeps: deps.rpcDeps } : {}),
+        ...(abortSignal ? { abortSignal } : {}),
       });
       return EXIT_OK;
+    } catch (error) {
+      if (abortSignal?.aborted || stdoutHandle?.closed()) return EXIT_OK;
+      const message = errorMessage(error);
+      if (logger) logger.error(message);
+      else stderr.write(`${message}\n`);
+      return exitCodeFor(error);
     }
-
-    if (parsed.replay) {
-      const pools = parsed.positionals.length > 0 ? poolsFrom(parsed, config) : undefined;
-      try {
-        await replayWatch({
-          recordPath: parsed.replay,
-          config,
-          output: emit,
-          ...(pools ? { pools } : {}),
-        });
-      } catch (error) {
-        if (error instanceof RecordError) throw error;
-        throw new RecordError(error instanceof Error ? error.message : 'Replay failed');
-      }
-      return EXIT_OK;
-    }
-
-    const pools = poolsFrom(parsed, config);
-    logger.info(`Watching ${pools.length} pool(s)`);
-    await runLiveWatch(config, pools, {
-      emit,
-      ...(parsed.record ? { recordPath: parsed.record } : {}),
-      ...(deps.rpcDeps ? { rpcDeps: deps.rpcDeps } : {}),
-      ...(deps.abortSignal ? { abortSignal: deps.abortSignal } : {}),
-    });
-    return EXIT_OK;
-  } catch (error) {
-    const message = errorMessage(error);
-    if (logger) logger.error(message);
-    else stderr.write(`${message}\n`);
-    return exitCodeFor(error);
+  } finally {
+    uninstallSignals?.();
+    stdoutHandle?.dispose();
   }
 }
 
-function invokedAsCli(): boolean {
-  const entry = process.argv[1];
+function canonicalCliPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+}
+
+export function invokedAsCli(entry = process.argv[1], moduleUrl = import.meta.url): boolean {
   if (!entry) return false;
   try {
-    return fileURLToPath(import.meta.url) === resolve(entry);
+    return canonicalCliPath(fileURLToPath(moduleUrl)) === canonicalCliPath(entry);
   } catch {
     return false;
   }
 }
 
-if (invokedAsCli()) {
+export async function main(argv: readonly string[] = process.argv.slice(2)): Promise<number> {
   const code = await runCli({
-    argv: process.argv.slice(2),
+    argv,
     env: process.env,
     cwd: process.cwd(),
   });
   process.exitCode = code;
+  return code;
+}
+
+if (invokedAsCli()) {
+  await main();
 }

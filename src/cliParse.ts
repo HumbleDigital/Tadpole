@@ -13,6 +13,7 @@ export type CliParseError = {
 export type CliHelp = {
   readonly ok: true;
   readonly kind: 'help';
+  readonly command: CliCommandName | undefined;
 };
 
 export type CliCommand = {
@@ -79,7 +80,100 @@ function takeValue(
   return { value: next, nextIndex: index + 1 };
 }
 
-export function cliUsage(): string {
+const SHARED_FLAGS = [
+  '  --json                       Write NDJSON. Alias for --format ndjson',
+  '  --format <auto|ndjson|text>  Output format. --output-format is the same flag',
+  '  --base-mint <mint>           Base mint for orientation',
+  '  --quote-mint <mint>          Quote mint for orientation',
+  '  --config <path>              JSON config file',
+  '  --help, -h                   Show this help',
+];
+
+export function cliUsage(command?: CliCommandName): string {
+  if (command === 'demo') {
+    return [
+      'Usage: tadpole demo [options]',
+      '',
+      'Run the built-in demonstration flow. Replays the built-in record fixture.',
+      '',
+      'Flags:',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
+  if (command === 'snapshot') {
+    return [
+      'Usage: tadpole snapshot <pool> [options]',
+      '',
+      'Print one snapshot for a pool.',
+      '',
+      'Arguments:',
+      '  pool                         Pool address',
+      '',
+      'Flags:',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
+  if (command === 'watch') {
+    return [
+      'Usage: tadpole watch <pool...> [options]',
+      '',
+      'Stream pool ticks. Flags: --json, --format, --replay <file>, --record <file>.',
+      '',
+      'Arguments:',
+      '  pool...                      Pool addresses to watch. Optional with --replay',
+      '',
+      'Flags:',
+      '  --replay <file>              Replay a tadpole-record file',
+      '  --record <file>              Write a tadpole-record file',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
+  if (command === 'decode') {
+    return [
+      'Usage: tadpole decode [<pool>] [options]',
+      '',
+      'Decode a pool account. Positional pool address, or --data <base64> with --owner <program-id>.',
+      '',
+      'Arguments:',
+      '  pool                         Pool address. Optional with --data and --owner',
+      '',
+      'Flags:',
+      '  --data <base64>              Offline pool account bytes',
+      '  --owner <program-id>         Owner program id for --data',
+      '  --pool <address>             Pool label for offline decode',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
+  if (command === 'inspect') {
+    return [
+      'Usage: tadpole inspect [<account>] [options]',
+      '',
+      'Inspect a raw account. Positional account address, or --data <base64> with --owner <program-id>.',
+      '',
+      'Arguments:',
+      '  account                      Account address. Optional with --data and --owner',
+      '',
+      'Flags:',
+      '  --data <base64>              Offline account bytes',
+      '  --owner <program-id>         Owner program id for --data',
+      '  --account <address>          Account label for offline inspect',
+      '  --pool <address>             Pool label when decoding a supported venue',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
+  if (command === 'discover') {
+    return [
+      'Usage: tadpole discover <mint> [options]',
+      '',
+      'List pools for a mint. Requires a user-supplied SolanaTracker API key.',
+      '',
+      'Arguments:',
+      '  mint                         Token mint address',
+      '',
+      'Flags:',
+      ...SHARED_FLAGS,
+    ].join('\n');
+  }
   return [
     'Usage: tadpole <command> [options]',
     '',
@@ -96,12 +190,22 @@ export function cliUsage(): string {
   ].join('\n');
 }
 
+function helpCommand(argv: readonly string[]): CliCommandName | undefined {
+  const token = argv.find(
+    (entry) => entry !== '--help' && entry !== '-h' && !entry.startsWith('-'),
+  );
+  if (token && COMMANDS.has(token)) {
+    return token as CliCommandName;
+  }
+  return undefined;
+}
+
 export function parseCli(argv: readonly string[]): CliParseResult {
   if (argv.length === 0 || argv.includes('--help') || argv.includes('-h')) {
     if (argv.length === 0) {
       return { ok: false, message: cliUsage() };
     }
-    return { ok: true, kind: 'help' };
+    return { ok: true, kind: 'help', command: helpCommand(argv) };
   }
 
   const commandToken = argv[0];
