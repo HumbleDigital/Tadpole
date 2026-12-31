@@ -3,10 +3,15 @@
 
 import type { Address } from '@solana/kit';
 import { err, VenueError, type VenueResult } from './errors.js';
+import { meteoraCurveAdapter } from './meteoraCurve.js';
+import { meteoraDammV2Adapter } from './meteoraDammV2.js';
+import { meteoraDlmmAdapter } from './meteoraDlmm.js';
 import { pumpAmmAdapter } from './pumpAmm.js';
 import { pumpfunAdapter } from './pumpfun.js';
 import { raydiumAmmV4Adapter } from './raydiumAmmV4.js';
+import { raydiumClmmAdapter } from './raydiumClmm.js';
 import { raydiumCpmmAdapter } from './raydiumCpmm.js';
+import { raydiumLaunchlabAdapter } from './raydiumLaunchlab.js';
 import type { DecodeContext, PoolAccountInput, PoolDecode, VenueAdapter } from './types.js';
 
 export const DEFAULT_VENUE_ADAPTERS: readonly VenueAdapter[] = [
@@ -14,6 +19,11 @@ export const DEFAULT_VENUE_ADAPTERS: readonly VenueAdapter[] = [
   raydiumCpmmAdapter,
   pumpAmmAdapter,
   pumpfunAdapter,
+  raydiumClmmAdapter,
+  meteoraDammV2Adapter,
+  meteoraDlmmAdapter,
+  raydiumLaunchlabAdapter,
+  meteoraCurveAdapter,
 ];
 
 export type VenueRegistry = {

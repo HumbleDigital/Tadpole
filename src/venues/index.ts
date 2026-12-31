@@ -19,10 +19,15 @@ export {
   type ConstantProductImpact,
   type ReserveChange,
 } from './pricing.js';
+export { meteoraCurveAdapter, METEORA_CURVE_PROGRAM_ID } from './meteoraCurve.js';
+export { meteoraDammV2Adapter, METEORA_DAMM_V2_PROGRAM_ID } from './meteoraDammV2.js';
+export { meteoraDlmmAdapter, METEORA_DLMM_PROGRAM_ID } from './meteoraDlmm.js';
 export { pumpAmmAdapter, PUMP_AMM_PROGRAM_ID } from './pumpAmm.js';
 export { pumpfunAdapter, PUMPFUN_PROGRAM_ID } from './pumpfun.js';
 export { raydiumAmmV4Adapter, RAYDIUM_AMM_V4_PROGRAM_ID } from './raydiumAmmV4.js';
+export { raydiumClmmAdapter, RAYDIUM_CLMM_PROGRAM_ID } from './raydiumClmm.js';
 export { raydiumCpmmAdapter, RAYDIUM_CPMM_PROGRAM_ID } from './raydiumCpmm.js';
+export { raydiumLaunchlabAdapter, RAYDIUM_LAUNCHLAB_PROGRAM_ID } from './raydiumLaunchlab.js';
 export { createVenueRegistry, DEFAULT_VENUE_ADAPTERS, type VenueRegistry } from './registry.js';
 export {
   decodeMintDecimals,

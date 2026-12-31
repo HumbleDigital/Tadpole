@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { encodePumpfunAccount, PUMPFUN_PROGRAM_ID } from './pumpfun.js';
+import { RAYDIUM_CLMM_PROGRAM_ID } from './raydiumClmm.js';
 import { createVenueRegistry } from './registry.js';
 import { BASE_MINT, contextFor, memoryAccounts, mintEntry, POOL, QUOTE_MINT } from './testkit.js';
 
@@ -10,6 +11,7 @@ describe('venue registry', () => {
   it('routes by owner program id and isolates unknown owners', async () => {
     const registry = createVenueRegistry();
     expect(registry.get(PUMPFUN_PROGRAM_ID)?.venue).toBe('pumpfun');
+    expect(registry.get(RAYDIUM_CLMM_PROGRAM_ID)?.venue).toBe('raydium-clmm');
 
     const unknown = await registry.decode(
       { pool: POOL, owner: BASE_MINT, data: new Uint8Array(8), slot: 1n },
