@@ -202,9 +202,9 @@ Captured from `tadpole demo --json` (`candle`, `gap`, `migrated`, `stale`) and `
 
 ```json
 {"type":"candle","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":10,"tsMs":1700000000000,"interval":"1m","open":2,"high":2,"low":2,"close":2,"startTsMs":1699999980000,"endTsMs":1700000040000,"updateCount":1}
-{"type":"gap","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":11,"tsMs":1700000001000,"fromSlot":"10","toSlot":"11"}
+{"type":"gap","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":12,"tsMs":1700000002201,"fromSlot":"11","toSlot":"12"}
 {"type":"migrated","version":1,"pool":"9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin","venue":"pump-amm","slot":21,"tsMs":1700000002510,"fromPool":"9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin","toPool":null}
-{"type":"stale","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":20,"tsMs":1700000014202,"stalenessMs":12001}
+{"type":"stale","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":20,"tsMs":1700000014511,"stalenessMs":12001}
 {"type":"error","version":1,"pool":"So11111111111111111111111111111111111111112","venue":null,"slot":488294572,"tsMs":1798741918587,"reason":"unsupportedVenue","message":"No venue adapter for owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"}
 ```
 

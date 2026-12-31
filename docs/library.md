@@ -24,7 +24,7 @@ The `@humbledigital/tadpole` package is unpublished. Clone the repository from s
 
 The root entry point (`dist/index.js`) re-exports the same read-only pipeline used by the CLI:
 
-- **Configuration loading and validation** (`src/config.ts`): `loadTadpoleConfig`, `DEFAULT_RPC_URL`, `ConfigError`, and types `TadpoleConfig`, `ConfigInput`, `ReconnectConfig`, `RpcEndpoints`.
+- **Configuration loading and validation** (`src/config.ts`): `loadTadpoleConfig`, `DEFAULT_RPC_URL`, `DEFAULT_SETTLE_MS`, `MAX_SETTLE_MS`, `ConfigError`, and types `TadpoleConfig`, `ConfigInput`, `ReconnectConfig`, `RpcEndpoints`.
 - **Read-only RPC client and failover layer** (`src/rpc/index.ts`): `createReadOnlyRpc`, `systemClock` (from `./rpc`), and types `ReadOnlyRpc`, `ReadOnlyRpcDeps`, `AccountInfoResult`, `MultipleAccountsResult`, `AccountNotification`, `SubscriptionConnection`, `ProviderSwitchEvent`.
 - **Venue registry and account decoders** (`src/venues/index.ts`): `createVenueRegistry`, `createMintDecimalsCache`, `decodePoolAccount`, `spotPriceQuotePerBase`, `orientMints`, `estimateConstantProductPriceImpact`, `VenueError`, and types `VenueRegistry`, `VenueAdapter`, `PoolDecode`, `PoolState`, `VenueId`.
 - **Synchronized multi-pool stream and pipeline** (`src/subscriptions.ts`, `src/poolStream.ts`, `src/poolPipeline.ts`): `createSubscriptionHub`, `createPoolStream`, `createPoolPipeline`, `SubscriptionLimitError`, and types `SubscriptionHub`, `PoolStream`, `PoolStreamEvent`, `PoolPipeline`, `PoolPipelineOutput`. `PoolPipeline` exposes `watch(pools)`, `onEvent(listener)`, `events()` (`AsyncIterable<PoolPipelineOutput>`), and `close()`.

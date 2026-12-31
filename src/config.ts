@@ -9,6 +9,8 @@ import type { Commitment, LogLevel, OutputFormat } from './types.js';
 
 export const DEFAULT_RPC_URL = 'https://api.mainnet-beta.solana.com';
 export const DEFAULT_CONFIG_FILENAMES = ['tadpole.config.json'] as const;
+export const DEFAULT_SETTLE_MS = 400;
+export const MAX_SETTLE_MS = 5_000;
 
 export type ReconnectConfig = {
   readonly maxAttempts: number;
@@ -30,6 +32,7 @@ export type TadpoleConfig = {
   readonly commitment: Commitment;
   readonly candleIntervals: readonly string[];
   readonly subscriptionLimit: number;
+  readonly settleMs: number;
   readonly reconnect: ReconnectConfig;
   readonly logLevel: LogLevel;
   readonly outputFormat: OutputFormat;
@@ -57,6 +60,7 @@ const DEFAULTS = {
   commitment: 'confirmed' as const,
   candleIntervals: ['1m'] as const,
   subscriptionLimit: 32,
+  settleMs: DEFAULT_SETTLE_MS,
   reconnect: {
     maxAttempts: 5,
     initialDelayMs: 250,
@@ -75,6 +79,7 @@ type PartialLayer = {
   commitment?: string;
   candleIntervals?: string[];
   subscriptionLimit?: string | number;
+  settleMs?: string | number;
   reconnectMaxAttempts?: string | number;
   reconnectInitialDelayMs?: string | number;
   reconnectMaxDelayMs?: string | number;
@@ -113,6 +118,17 @@ function parsePositiveInt(value: string | number, label: string, max?: number): 
   const parsed = typeof value === 'number' ? value : Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) {
     fail(`Invalid ${label}: must be a positive integer`);
+  }
+  if (max !== undefined && parsed > max) {
+    fail(`Invalid ${label}: must be <= ${max}`);
+  }
+  return parsed;
+}
+
+function parseNonNegativeInt(value: string | number, label: string, max?: number): number {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    fail(`Invalid ${label}: must be a non-negative integer`);
   }
   if (max !== undefined && parsed > max) {
     fail(`Invalid ${label}: must be <= ${max}`);
@@ -184,6 +200,9 @@ function layerFromFile(record: Record<string, unknown>): PartialLayer {
   ) {
     layer.subscriptionLimit = record.subscriptionLimit;
   }
+  if (typeof record.settleMs === 'number' || typeof record.settleMs === 'string') {
+    layer.settleMs = record.settleMs;
+  }
   if (
     record.reconnect &&
     typeof record.reconnect === 'object' &&
@@ -227,6 +246,7 @@ function layerFromEnv(env: NodeJS.Dict<string>): PartialLayer {
     layer.candleIntervals = splitList(env.TADPOLE_CANDLE_INTERVALS, 'TADPOLE_CANDLE_INTERVALS');
   }
   if (env.TADPOLE_SUBSCRIPTION_LIMIT) layer.subscriptionLimit = env.TADPOLE_SUBSCRIPTION_LIMIT;
+  if (env.TADPOLE_SETTLE_MS) layer.settleMs = env.TADPOLE_SETTLE_MS;
   if (env.TADPOLE_RECONNECT_MAX_ATTEMPTS) {
     layer.reconnectMaxAttempts = env.TADPOLE_RECONNECT_MAX_ATTEMPTS;
   }
@@ -309,6 +329,9 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
         break;
       case '--subscription-limit':
         layer.subscriptionLimit = consume();
+        break;
+      case '--settle-ms':
+        layer.settleMs = consume();
         break;
       case '--reconnect-max-attempts':
         layer.reconnectMaxAttempts = consume();
@@ -445,6 +468,12 @@ export function loadTadpoleConfig(input: ConfigInput = {}): TadpoleConfig {
     1024,
   );
 
+  const settleMs = parseNonNegativeInt(
+    pick(cli.settleMs, envLayer.settleMs, fileLayer.settleMs, DEFAULTS.settleMs),
+    'settle window',
+    MAX_SETTLE_MS,
+  );
+
   const reconnect: ReconnectConfig = {
     maxAttempts: parsePositiveInt(
       pick(
@@ -528,6 +557,7 @@ export function loadTadpoleConfig(input: ConfigInput = {}): TadpoleConfig {
     commitment: commitmentRaw as Commitment,
     candleIntervals,
     subscriptionLimit,
+    settleMs,
     reconnect,
     logLevel: logLevelRaw as LogLevel,
     outputFormat: outputFormatRaw as OutputFormat,

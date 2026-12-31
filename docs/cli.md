@@ -42,7 +42,7 @@ Terminal output (excerpt from `tadpole demo`):
 info Running Tadpole demo
 pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=10 priceQuotePerBase=2 baseReserveUi=2 quoteReserveUi=4 stalenessMs=0 health=fresh quoteReserveChangeNet=null quoteReserveChangeAbs=null priceImpactCp=0.009901000000000049
 type=candle pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=10 tsMs=1700000000000 interval=1m open=2 high=2 low=2 close=2 startTsMs=1699999980000 endTsMs=1700000040000 updateCount=1
-type=gap pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=11 tsMs=1700000001000 fromSlot=10 toSlot=11
+type=gap pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=12 tsMs=1700000002201 fromSlot=11 toSlot=12
 ...
 type=stale pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=22 tsMs=1700000026512 stalenessMs=12001
 ```

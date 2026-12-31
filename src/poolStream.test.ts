@@ -136,6 +136,7 @@ describe('createPoolStream', () => {
       data: vaultEntry(QUOTE_VAULT, QUOTE_MINT, 4_000_000_000n).data,
     });
     ctx.network.slot = 20;
+    ctx.network.emitAccount(POOL, 20);
     ctx.network.emitAccount(BASE_VAULT, 20);
     ctx.network.emitAccount(QUOTE_VAULT, 20);
     await waitFor(() =>
@@ -202,6 +203,7 @@ describe('createPoolStream', () => {
       owner: TOKEN_PROGRAM_ID,
       data: vaultEntry(QUOTE_VAULT, QUOTE_MINT, 4_000_000_000n).data,
     });
+    ctx.network.emitAccount(POOL, 15);
     ctx.network.emitAccount(BASE_VAULT, 15);
     ctx.network.emitAccount(QUOTE_VAULT, 15);
     await waitFor(() =>
@@ -236,6 +238,17 @@ describe('createPoolStream', () => {
       data: vaultEntry(BASE_VAULT, BASE_MINT, 1_000_000n).data,
     });
     ctx.network.emitAccount(BASE_VAULT, 18);
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(
+      ctx.events.some(
+        (event) =>
+          event.type === 'snapshot' &&
+          event.decode.state.reserves.baseAmount === 1_000_000n &&
+          event.slot === 18,
+      ),
+    ).toBe(false);
+    await ctx.clock.advance(ctx.config.settleMs);
     await waitFor(() =>
       ctx.events.some((event) => event.type === 'snapshot' && event.decode.priceQuotePerBase === 4),
     );
@@ -378,6 +391,9 @@ describe('createPoolStream', () => {
     const ctx = setup();
     seedCpmm(ctx.network);
     await ctx.stream.watch([POOL]);
+    await waitFor(() => ctx.events.some((event) => event.type === 'snapshot'));
+    ctx.network.emitAccount(BASE_VAULT, 19);
+    await new Promise((resolve) => setImmediate(resolve));
     ctx.stream.close();
     ctx.hub.close();
     ctx.rpc.close();

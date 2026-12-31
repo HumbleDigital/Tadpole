@@ -3,6 +3,8 @@
 
 export {
   DEFAULT_RPC_URL,
+  DEFAULT_SETTLE_MS,
+  MAX_SETTLE_MS,
   loadTadpoleConfig,
   ConfigError,
   type ConfigInput,

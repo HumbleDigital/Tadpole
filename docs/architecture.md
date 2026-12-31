@@ -47,6 +47,8 @@ Tadpole prevents silent skew with a three-step resync sequence:
 
 Tadpole runs this same sequence on startup and again after every reconnect or provider failover. It emits a price only from a consistent pair or a consistent snapshot.
 
+When a live related-account update leaves the pool slot-inconsistent, Tadpole holds the update for `settleMs` (default 400 milliseconds, about one slot) instead of resyncing immediately. If the remaining accounts arrive for a consistent slot within that window, Tadpole prices from the consistent set and emits no `gap`. If the accounts are still slot-inconsistent when the window closes, Tadpole resyncs and emits `gap`. A consistent update still prices immediately.
+
 ## Reconnect, failover, and shutdown
 
 - If slot notifications stall or periodic client pings fail, the subscription manager treats the connection as half-open and triggers a single central reconnect.

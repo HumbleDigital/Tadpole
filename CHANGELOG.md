@@ -19,6 +19,7 @@ Tadpole 2.0.0 is a breaking rewrite from the 1.x JavaScript proof of concept (`p
 - Versioned `PoolTick` output and rolling metrics (`src/metrics.ts`), including `health` status, rolling 60 second quote-reserve changes, open, high, low, and close price candles, constant-product price-impact estimates, and separate `candle`, `stale`, `gap`, `closed`, `migrated`, `error`, and `providerSwitch` events.
 - Unified `tadpole` CLI (`demo`, `snapshot`, `watch`, `decode`, `inspect`, and optional `discover`) and TypeScript library entry point (`src/index.ts`).
 - Offline `tadpole demo`, raw event recording, and `tadpole watch --replay <file>`.
+- Settle window (`settleMs`, `TADPOLE_SETTLE_MS`, `--settle-ms`, default 400 ms) that waits for staggered same-slot related-account updates before resyncing.
 
 ### Changed
 
@@ -29,6 +30,7 @@ Tadpole 2.0.0 is a breaking rewrite from the 1.x JavaScript proof of concept (`p
 - Removed `idl/manifest.json`. Venue detection and `tadpole decode` use the typed venue registry keyed by pool account owner program.
 - Replaced the 1.x trend state machine with `fresh`, `stale`, and `closed` health status.
 - Made SolanaTracker pool discovery optional so core commands run against any standard Solana RPC without a vendor key.
+- Live related-account updates that are briefly slot-inconsistent no longer resync and emit `gap` when the remaining accounts arrive within the settle window.
 
 ### Removed
 

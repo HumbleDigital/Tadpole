@@ -3,7 +3,7 @@
 
 import type { Address } from '@solana/kit';
 import type { TadpoleConfig } from './config.js';
-import type { Clock } from './rpc/clock.js';
+import type { Clock, TimerHandle } from './rpc/clock.js';
 import type { AccountInfoResult, AccountNotification, ReadOnlyRpc } from './rpc/client.js';
 import type {
   ClosedEvent,
@@ -63,6 +63,7 @@ type PoolWatch = {
   syncing: boolean;
   lastPublishedSlot: number | undefined;
   pendingGap: boolean;
+  settleTimer: TimerHandle | undefined;
 };
 
 export function createPoolStream(options: PoolStreamOptions): PoolStream {
@@ -172,7 +173,14 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     emit(event);
   }
 
+  function clearSettleTimer(watch: PoolWatch): void {
+    if (watch.settleTimer === undefined) return;
+    options.clock.clearTimeout(watch.settleTimer);
+    watch.settleTimer = undefined;
+  }
+
   function releasePool(watch: PoolWatch): void {
+    clearSettleTimer(watch);
     for (const stop of watch.unwatch) {
       stop();
     }
@@ -274,12 +282,39 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     return true;
   }
 
-  async function publishIfConsistent(watch: PoolWatch): Promise<void> {
-    if (watch.phase !== 'live' && watch.phase !== 'syncing') return;
-    if (!slotsConsistent(watch)) {
+  function scheduleSettle(watch: PoolWatch): void {
+    if (watch.settleTimer !== undefined) return;
+    const settleMs = options.config.settleMs;
+    if (settleMs <= 0) {
       void syncPool(watch);
       return;
     }
+    watch.settleTimer = options.clock.setTimeout(() => {
+      watch.settleTimer = undefined;
+      if (
+        closed ||
+        watch.syncing ||
+        watch.phase === 'closed' ||
+        watch.phase === 'migrated' ||
+        watch.phase === 'error'
+      ) {
+        return;
+      }
+      if (slotsConsistent(watch)) {
+        void publishIfConsistent(watch);
+        return;
+      }
+      void syncPool(watch);
+    }, settleMs);
+  }
+
+  async function publishIfConsistent(watch: PoolWatch): Promise<void> {
+    if (watch.phase !== 'live' && watch.phase !== 'syncing') return;
+    if (!slotsConsistent(watch)) {
+      scheduleSettle(watch);
+      return;
+    }
+    clearSettleTimer(watch);
     for (const account of watch.required) {
       const cached = watch.accounts.get(account);
       if (!cached?.info || cached.info.lamports === 0n) {
@@ -331,6 +366,7 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     watch.syncing = true;
     watch.phase = 'syncing';
     watch.buffer = [];
+    clearSettleTimer(watch);
     if (watch.lastPublishedSlot !== undefined) {
       watch.pendingGap = true;
     }
@@ -431,6 +467,7 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
           syncing: false,
           lastPublishedSlot: undefined,
           pendingGap: false,
+          settleTimer: undefined,
         };
         pools.set(pool, watch);
         try {

@@ -154,6 +154,7 @@ The optional JSON config file is `tadpole.config.json` in the working directory,
 | Commitment              | `TADPOLE_COMMITMENT`                 | `--commitment`                            | `commitment`               | `confirmed`                                |
 | Candle intervals        | `TADPOLE_CANDLE_INTERVALS`           | `--candle-interval`, `--candle-intervals` | `candleIntervals`          | `1m`                                       |
 | Subscription limit      | `TADPOLE_SUBSCRIPTION_LIMIT`         | `--subscription-limit`                    | `subscriptionLimit`        | `32`                                       |
+| Settle window           | `TADPOLE_SETTLE_MS`                  | `--settle-ms`                             | `settleMs`                 | `400`                                      |
 | Reconnect max attempts  | `TADPOLE_RECONNECT_MAX_ATTEMPTS`     | `--reconnect-max-attempts`                | `reconnect.maxAttempts`    | `5`                                        |
 | Reconnect initial delay | `TADPOLE_RECONNECT_INITIAL_DELAY_MS` | `--reconnect-initial-delay-ms`            | `reconnect.initialDelayMs` | `250`                                      |
 | Reconnect max delay     | `TADPOLE_RECONNECT_MAX_DELAY_MS`     | `--reconnect-max-delay-ms`                | `reconnect.maxDelayMs`     | `8000`                                     |
@@ -179,6 +180,7 @@ The config file keys `pools` and `candleIntervals` accept a comma-separated stri
 - Commitment must be `processed`, `confirmed`, or `finalized`.
 - Candle intervals match `^[1-9][0-9]*(s|m|h|d)$`. At least one interval is required.
 - Subscription limit is a positive integer `<= 1024`.
+- Settle window is a non-negative integer `<= 5000` milliseconds. Default `400`. `0` resyncs immediately on slot inconsistency.
 - Reconnect max attempts is a positive integer `<= 32`.
 - Reconnect initial delay and max delay are positive integers. Max delay must be `>=` initial delay.
 - Reconnect jitter ratio is a number `>= 0` and `<= 1`.

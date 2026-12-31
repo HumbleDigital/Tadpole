@@ -43,6 +43,7 @@ The table below lists every configuration setting. Reconnect config file keys ar
 | Commitment              | `TADPOLE_COMMITMENT`                 | `--commitment`                            | `commitment`               | `confirmed`                                |
 | Candle intervals        | `TADPOLE_CANDLE_INTERVALS`           | `--candle-interval`, `--candle-intervals` | `candleIntervals`          | `1m`                                       |
 | Subscription limit      | `TADPOLE_SUBSCRIPTION_LIMIT`         | `--subscription-limit`                    | `subscriptionLimit`        | `32`                                       |
+| Settle window           | `TADPOLE_SETTLE_MS`                  | `--settle-ms`                             | `settleMs`                 | `400`                                      |
 | Reconnect max attempts  | `TADPOLE_RECONNECT_MAX_ATTEMPTS`     | `--reconnect-max-attempts`                | `reconnect.maxAttempts`    | `5`                                        |
 | Reconnect initial delay | `TADPOLE_RECONNECT_INITIAL_DELAY_MS` | `--reconnect-initial-delay-ms`            | `reconnect.initialDelayMs` | `250`                                      |
 | Reconnect max delay     | `TADPOLE_RECONNECT_MAX_DELAY_MS`     | `--reconnect-max-delay-ms`                | `reconnect.maxDelayMs`     | `8000`                                     |
@@ -82,6 +83,7 @@ Do not place RPC URLs or API keys in the JSON config file. Tadpole rejects the k
 - Commitment must be `processed`, `confirmed`, or `finalized`.
 - Each candle interval must match `^[1-9][0-9]*(s|m|h|d)$`. At least one interval is required.
 - The subscription limit is a positive integer up to 1024.
+- The settle window is a non-negative integer up to 5000 milliseconds. `0` resyncs immediately when related accounts are slot-inconsistent. The default `400` is about one Solana slot, long enough for staggered same-slot account notifications to arrive and short enough that a related account left behind still resyncs promptly.
 - Reconnect max attempts is a positive integer up to 32.
 - Reconnect initial delay and max delay are positive integers. The max delay must be greater than or equal to the initial delay.
 - Reconnect jitter ratio is a number from 0 to 1, inclusive.
