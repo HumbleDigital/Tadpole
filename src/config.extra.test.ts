@@ -86,8 +86,32 @@ describe('config validation extras', () => {
 
   it('rejects --json when another explicit format is set', () => {
     expect(() => loadTadpoleConfig({ ...missing, argv: ['--json', '--format', 'text'] })).toThrow(
+      ConfigError,
+    );
+    expect(() => loadTadpoleConfig({ ...missing, argv: ['--format', 'text', '--json'] })).toThrow(
       /--json conflicts/,
     );
+    expect(() =>
+      loadTadpoleConfig({ ...missing, argv: ['--json', '--output-format', 'text'] }),
+    ).toThrow(/--json conflicts/);
+    expect(() => loadTadpoleConfig({ ...missing, argv: ['--json', '--format', 'auto'] })).toThrow(
+      /--json conflicts/,
+    );
+  });
+
+  it('accepts --json when the explicit format is ndjson', () => {
+    expect(
+      loadTadpoleConfig({ ...missing, argv: ['--json', '--format', 'ndjson'] }).outputFormat,
+    ).toBe('ndjson');
+    expect(
+      loadTadpoleConfig({ ...missing, argv: ['--format', 'ndjson', '--json'] }).outputFormat,
+    ).toBe('ndjson');
+    expect(
+      loadTadpoleConfig({ ...missing, argv: ['--json', '--output-format', 'ndjson'] }).outputFormat,
+    ).toBe('ndjson');
+    expect(
+      loadTadpoleConfig({ ...missing, argv: ['--output-format', 'ndjson', '--json'] }).outputFormat,
+    ).toBe('ndjson');
   });
 
   it('parses comma-separated pool and interval lists and rejects empty entries', () => {
