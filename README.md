@@ -40,7 +40,7 @@ npm run build
 npm link
 ```
 
-After `npm link`, run `tadpole <command>` (or `npm run demo` for the NDJSON demo). Without `npm link`, run `node dist/cli.js <command>`. The package is unpublished. `npx tadpole` resolves to an unrelated registry package while Tadpole is unpublished.
+After `npm link`, run `tadpole <command>` (or `npm run demo` for the NDJSON demo). Without `npm link`, run `node dist/cli.js <command>`. Skip `npx tadpole` for now. Until Tadpole is published, it resolves to an unrelated npm package.
 
 ### 2. Run the offline demo
 
