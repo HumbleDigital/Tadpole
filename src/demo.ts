@@ -22,6 +22,7 @@ export type RunDemoOptions = {
   readonly output?: DemoOutput;
   readonly recordPath?: string;
   readonly recordText?: string;
+  readonly abortSignal?: AbortSignal;
 };
 
 export type DemoResult = {
@@ -36,6 +37,7 @@ export type ReplayWatchOptions = {
   readonly config?: TadpoleConfig;
   readonly output?: DemoOutput;
   readonly clockStartMs?: number;
+  readonly abortSignal?: AbortSignal;
 };
 
 async function settle(): Promise<void> {
@@ -45,15 +47,20 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => setImmediate(resolve));
 }
 
-async function waitFor(predicate: () => boolean, label: string): Promise<void> {
+async function waitFor(
+  predicate: () => boolean,
+  label: string,
+  abortSignal?: AbortSignal,
+): Promise<void> {
   for (let i = 0; i < 80; i += 1) {
-    if (predicate()) return;
+    if (abortSignal?.aborted || predicate()) return;
     await Promise.resolve();
   }
   for (let i = 0; i < 80; i += 1) {
-    if (predicate()) return;
+    if (abortSignal?.aborted || predicate()) return;
     await new Promise((resolve) => setImmediate(resolve));
   }
+  if (abortSignal?.aborted) return;
   throw new RecordError(`Replay timed out waiting for ${label}`);
 }
 
@@ -150,10 +157,19 @@ export async function replayWatch(options: ReplayWatchOptions): Promise<DemoResu
   };
   pipeline.onEvent(emit);
 
+  const stopped = (): boolean => Boolean(options.abortSignal?.aborted);
+
   try {
     await pipeline.watch(pools);
-    await waitFor(() => events.some((event) => !('type' in event)), 'initial ticks');
+    if (!stopped()) {
+      await waitFor(
+        () => events.some((event) => !('type' in event)),
+        'initial ticks',
+        options.abortSignal,
+      );
+    }
     for (let index = 0; index < record.events.length; index += 1) {
+      if (stopped()) break;
       const event = record.events[index];
       if (!event) continue;
       const remaining = record.events.slice(index + 1);
@@ -164,14 +180,17 @@ export async function replayWatch(options: ReplayWatchOptions): Promise<DemoResu
         continue;
       }
       await playEvent(event, replay, clock);
+      if (stopped()) break;
       if (event.type === 'disconnect') {
         await clock.advance(reconnectDelayMs(config) + 1);
         await hub.whenReady();
         await settle();
       }
     }
-    await clock.advance(STALE_AFTER_MS + 1);
-    await settle();
+    if (!stopped()) {
+      await clock.advance(STALE_AFTER_MS + 1);
+      await settle();
+    }
   } finally {
     pipeline.close();
     hub.close();
@@ -197,6 +216,7 @@ export async function runDemo(options: RunDemoOptions = {}): Promise<DemoResult>
     config: demoConfig(),
     clockStartMs: DEMO_START_MS,
     ...(options.output ? { output: options.output } : {}),
+    ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
   });
 }
 

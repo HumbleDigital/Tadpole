@@ -2,7 +2,7 @@
 // Copyright Humble Digital LLC
 
 import { describe, expect, it } from 'vitest';
-import { parseCli } from './cliParse.js';
+import { cliUsage, parseCli } from './cliParse.js';
 
 describe('parseCli', () => {
   it('parses the contract commands and watch flags', () => {
@@ -52,5 +52,16 @@ describe('parseCli', () => {
     expect(parseCli(['watch', '--replay'])).toMatchObject({ ok: false });
     expect(parseCli(['watch', '--replay', 'a', '--record', 'b'])).toMatchObject({ ok: false });
     expect(parseCli(['decode', '--data', 'abc'])).toMatchObject({ ok: false });
+  });
+
+  it('returns subcommand help instead of the top-level usage', () => {
+    expect(parseCli(['--help'])).toEqual({ ok: true, kind: 'help', command: undefined });
+    expect(parseCli(['watch', '--help'])).toEqual({ ok: true, kind: 'help', command: 'watch' });
+    expect(parseCli(['decode', '-h'])).toEqual({ ok: true, kind: 'help', command: 'decode' });
+    expect(cliUsage('watch')).toContain('Usage: tadpole watch <pool...>');
+    expect(cliUsage('watch')).toContain('--replay <file>');
+    expect(cliUsage('watch')).not.toContain('Commands:');
+    expect(cliUsage('decode')).toContain('--data <base64>');
+    expect(cliUsage()).toContain('Usage: tadpole <command> [options]');
   });
 });
