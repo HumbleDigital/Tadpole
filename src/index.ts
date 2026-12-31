@@ -55,6 +55,38 @@ export {
   type PoolPipelineOutput,
 } from './poolPipeline.js';
 export { installShutdownSignals, type SignalSource } from './shutdown.js';
+export {
+  createRecorder,
+  parseRecordText,
+  recordRpc,
+  RecordError,
+  RECORD_EXIT_CODE,
+  RECORD_FORMAT,
+  RECORD_VERSION,
+  type Recorder,
+  type RecorderOptions,
+} from './record.js';
+export { createReplayTransport, loadRecordFile, type ReplayTransport } from './replay.js';
+export { createVirtualClock, type VirtualClock } from './virtualClock.js';
+export {
+  replayRecordText,
+  replayWatch,
+  runDemo,
+  type DemoResult,
+  type ReplayWatchOptions,
+  type RunDemoOptions,
+} from './demo.js';
+export {
+  DEMO_BASE_MINT,
+  DEMO_CLMM_POOL,
+  DEMO_CPMM_POOL,
+  DEMO_CREATED,
+  DEMO_POOLS,
+  DEMO_PUMP_POOL,
+  DEMO_START_MS,
+  demoExpectedPath,
+  demoFixturePath,
+} from './demoFixture.js';
 export type {
   CandleEvent,
   ClosedEvent,
@@ -70,6 +102,17 @@ export type {
   PoolTick,
   PoolTickV1,
   ProviderSwitchEvent,
+  RecordAccountUpdate,
+  RecordAccountValue,
+  RecordDisconnect,
+  RecordEvent,
+  RecordFile,
+  RecordHeader,
+  RecordLifecycleEvent,
+  RecordProviderSwitch,
+  RecordReconnect,
+  RecordSlot,
+  RecordSnapshot,
   RpcProviderId,
   StaleEvent,
   TadpoleEvent,

@@ -40,6 +40,8 @@ These codes apply to every command.
 
 A conflicting `--json` flag with `--format` or `--output-format` is a usage error and exits `2`.
 
+A missing, truncated, or invalid `--record` / `--replay` file is a decode failure and exits `4`.
+
 ## Output
 
 An explicit output format always wins over TTY detection. Set it with `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the config file key `outputFormat`. `--json` is an alias for `--output-format ndjson` and for `--format ndjson`. When `--json` and an explicit `--format` or `--output-format` both appear with conflicting values, for example `--json --format text`, config resolution fails with a usage error. When they agree, for example `--json --format ndjson`, resolution succeeds. When the format is `text`, Tadpole writes text even if stdout is a pipe.
@@ -333,7 +335,9 @@ The provider switch event reports RPC failover. `ProviderSwitchEvent` extends th
 
 ## Record file format
 
-`--record <file>` writes NDJSON. The first line is a header. Later lines are raw account-update and lifecycle events in the same form the pipeline consumes. `watch --replay <file>` and `demo` read that file.
+`--record <file>` writes NDJSON. The first line is a header. Later lines are raw transport events the pipeline consumes: snapshot RPC results, account updates, slot notifications, and lifecycle markers. `watch --replay <file>` and `demo` read that file and feed the same subscription, pool-stream, and metrics path used in live mode.
+
+A missing, truncated, or invalid record file is a decode failure and exits `4`.
 
 Header object:
 
@@ -344,11 +348,14 @@ Header object:
 | `created`        | string | ISO-8601 timestamp of file creation.         |
 | `tadpoleVersion` | string | Tadpole package version that wrote the file. |
 
+Every line after the header carries `tsMs`, the observation time in milliseconds since the Unix epoch.
+
 Account-update line:
 
 | Field        | Type              | Notes                    |
 | ------------ | ----------------- | ------------------------ |
 | `type`       | `'accountUpdate'` | Discriminator.           |
+| `tsMs`       | number            | Observation time.        |
 | `pool`       | address           | Watched pool.            |
 | `account`    | address           | Updated account.         |
 | `owner`      | address           | Owner program id.        |
@@ -357,9 +364,38 @@ Account-update line:
 | `executable` | boolean           | Account executable flag. |
 | `data`       | string            | Base64 account data.     |
 
-Lifecycle lines use the `closed` and `migrated` event objects from this contract.
+Snapshot line:
 
-Recordings omit endpoints, URLs, and keys.
+| Field      | Type                                          | Notes                                        |
+| ---------- | --------------------------------------------- | -------------------------------------------- |
+| `type`     | `'snapshot'`                                  | Discriminator.                               |
+| `tsMs`     | number                                        | Observation time.                            |
+| `slot`     | number                                        | Snapshot slot.                               |
+| `method`   | `'getAccountInfo'` or `'getMultipleAccounts'` | RPC read that produced the snapshot.         |
+| `accounts` | address array                                 | Requested accounts, in request order.        |
+| `values`   | array                                         | Account values or `null`, in the same order. |
+
+Each snapshot value is `null` or an object with `owner`, `lamports`, `executable`, and base64 `data`.
+
+Slot line:
+
+| Field  | Type     | Notes             |
+| ------ | -------- | ----------------- |
+| `type` | `'slot'` | Discriminator.    |
+| `tsMs` | number   | Observation time. |
+| `slot` | number   | Slot number.      |
+
+Disconnect and reconnect lines:
+
+| Field    | Type                            | Notes                    |
+| -------- | ------------------------------- | ------------------------ |
+| `type`   | `'disconnect'` or `'reconnect'` | Discriminator.           |
+| `tsMs`   | number                          | Observation time.        |
+| `reason` | string                          | Present on `disconnect`. |
+
+A `providerSwitch` record line carries `tsMs`, `from`, `to`, and `reason`. Lifecycle lines use the `closed` and `migrated` event objects from this contract.
+
+Recordings omit endpoints, URLs, keys, and headers. Credential-bearing strings are redacted before they are written.
 
 ## Legacy mapping
 

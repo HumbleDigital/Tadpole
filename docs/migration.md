@@ -62,7 +62,7 @@ Precedence is CLI flags, then environment variables, then an optional JSON confi
 - Candles are a separate `candle` event with the shared envelope plus `interval`, open, high, low, close, period start and end, and `updateCount`. Candles are price candles from observed ticks, not traded volume.
 - Events `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, and `providerSwitch` share `version`, `pool`, `venue`, `slot`, and `tsMs`. The discriminator field is `type`. `ProviderSwitchEvent` extends that envelope.
 - `error` carries `reason` and `message`. Reason codes are `decimalsUnavailable`, `decodeFailed`, `unsupportedVenue`, and `accountClosed`.
-- `--record` writes NDJSON. The first line is a header with `format`, `version`, `created`, and `tadpoleVersion`. Later lines are raw account-update and lifecycle events. `watch --replay` and `demo` reuse that file. Recordings omit endpoints, URLs, and keys.
+- `--record` writes NDJSON. The first line is a header with `format`, `version`, `created`, and `tadpoleVersion`. Later lines are snapshot results, account updates, slot notifications, and lifecycle markers such as disconnect, reconnect, and provider switch. `watch --replay` and `demo` reuse that file. Recordings omit endpoints, URLs, and keys. A bad record file exits `4`.
 
 ## Decode and inspect
 
