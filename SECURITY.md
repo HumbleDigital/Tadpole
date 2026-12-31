@@ -1,40 +1,40 @@
-# Security Policy
+# Security policy
 
-## Reporting a Vulnerability
+Tadpole is maintained by Humble Digital LLC.
 
-If you believe you have found a security vulnerability in **TADPOLE**, please report it responsibly.
+## Reporting a vulnerability
 
-**Do NOT open a public GitHub issue for security-sensitive findings.**
+Do not open a public GitHub issue for security findings.
 
-Instead, contact:
+Report a vulnerability privately in either of these ways:
 
-- 📧 Email: SummonTheWarlord@pm.me
-  
-Please include:
-- A clear description of the issue
-- Steps to reproduce (if applicable)
-- The affected version or commit
-- Any relevant logs or screenshots
+- Open a private report through [GitHub Security Advisories](https://github.com/HumbleDigital/Tadpole/security/advisories/new).
+- Send an email to `humbledigital+security@mail.grokbot.com`.
 
-## Scope
+Include the following details when available:
 
-This project is currently **pre-production / experimental**.
+- A clear description of the issue and its impact.
+- Steps to reproduce or a minimal fixture.
+- The affected commit SHA or version.
+- Relevant logs with any endpoint credentials removed.
 
-Security reports related to:
-- Private key handling
-- RPC interactions
-- Data integrity
-- Supply-chain risks
-- Unexpected fund movement (future versions)
+## Scope and threat model
 
-are especially appreciated.
+Tadpole is a read-only CLI and TypeScript library. It holds no wallet, uses no private keys, and never signs or sends transactions.
 
-## Response Expectations
+Reports in these areas are in scope:
 
-- We will acknowledge receipt when possible.
-- Fix timelines depend on severity and project bandwidth.
-- No bug bounties are offered at this time.
+- **Credential redaction.** Leakage of API keys or credentials embedded in RPC URLs into logs, errors, recordings, or `PoolTick` output.
+- **RPC and WebSocket handling.** Denial of service, unbounded memory growth, or unsafe response handling from untrusted or malformed RPC payloads.
+- **On-chain account decoding.** Crashes, integer overflows, or mis-parsed state from truncated, malformed, or spoofed account data.
+- **Supply chain.** Vulnerable dependencies, lockfile tampering, or license compliance bypasses.
 
-## Responsible Disclosure
+## Response expectations
 
-We ask that you give us a reasonable opportunity to investigate and address reported issues before public disclosure.
+- We aim to acknowledge security reports within 48 hours.
+- Fix timelines depend on severity and maintainer bandwidth.
+- No bug bounty program is offered.
+
+## Responsible disclosure
+
+Give us a reasonable window to investigate and publish a fix before disclosing a finding publicly.
