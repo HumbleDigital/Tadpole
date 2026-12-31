@@ -1,5 +1,5 @@
 {
-  "name": "poolscanner-poc",
+  "name": "@humbledigital/tadpole",
   "version": "1.2.0",
   "private": true,
   "type": "commonjs",
@@ -23,5 +23,9 @@
   },
   "devDependencies": {
     "jest": "^29.7.0"
+  },
+  "overrides": {
+    "toml": "5.0.1",
+    "jayson": "5.1.2"
   }
 }

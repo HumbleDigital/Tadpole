@@ -9,7 +9,7 @@ Dependency license findings
 ---------------------------
 
 rpc-websockets
-  Installed version: 9.3.2
+  Installed version: 9.3.10
   Declared license: LGPL-3.0-only
   Source: https://github.com/elpheria/rpc-websockets
   Pulled in by: @solana/web3.js
@@ -64,11 +64,6 @@ exit
   Installed version: 0.1.2
   package.json uses the legacy "licenses" field: MIT
   LICENSE-MIT is the MIT license.
-
-eyes
-  Installed version: 0.1.8
-  package.json uses the legacy "licenses" field: MIT
-  LICENSE is the MIT license.
 
 pako
   Declared license: (MIT AND Zlib)
@@ -161,19 +156,3 @@ idl/pump-amm.json
     https://github.com/pump-fun/pump-public-docs (no SPDX license reported)
   A license grant for this retained copy was not recorded in this
   repository.
-
-Fixture data
-------------
-
-docs/getTokenInformation-USOR.json
-docs/getTokeninfo-PsyopAnime.json
-  These files are sample SolanaTracker Data API token-info responses kept
-  as documentation fixtures. They were added in the same commit as the
-  SolanaTracker docs. Redistribution terms for SolanaTracker API payloads
-  are not stated in this repository. The fixtures include public token
-  metadata, pool identifiers, and third-party image URLs.
-
-docs/solanatracker/ and docs/solana-kit/
-  These directories contain copied or excerpted public documentation used
-  as local references. They are not application fixtures. Original sources
-  are named in the files where a source URL is present.
