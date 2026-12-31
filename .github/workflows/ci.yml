@@ -53,8 +53,12 @@ jobs:
           set -euo pipefail
           if [ "${EVENT_NAME}" = "pull_request" ]; then
             log_opts="${PR_BASE_SHA}..${PR_HEAD_SHA}"
-          elif [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
-            log_opts="${PUSH_SHA}"
+          elif [ -z "${PUSH_BEFORE}" ] || [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
+            if git rev-parse --verify "${PUSH_SHA}^" >/dev/null 2>&1; then
+              log_opts="${PUSH_SHA}^..${PUSH_SHA}"
+            else
+              log_opts="${PUSH_SHA}"
+            fi
           else
             log_opts="${PUSH_BEFORE}..${PUSH_SHA}"
           fi
