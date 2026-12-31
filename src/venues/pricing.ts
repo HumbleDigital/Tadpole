@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Humble Digital LLC
 
-import type { PoolReserves } from '../types.js';
+import type { PoolReserves, ReserveChange } from '../types.js';
 import { VenueError } from './errors.js';
 
-export type ReserveChange = {
-  readonly kind: 'reserveChange';
-  readonly baseDelta: bigint;
-  readonly quoteDelta: bigint;
-};
+export type { ReserveChange };
 
 export type ConstantProductImpact = {
   readonly amountOut: bigint;
