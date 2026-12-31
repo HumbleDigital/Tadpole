@@ -5,24 +5,40 @@
   "type": "commonjs",
   "description": "POC for decoding Solana pool accounts and computing spot prices.",
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "app": "dotenvx run -- node app.js",
     "inspect": "dotenvx run -- node inspectAccount.js",
     "decode:pool": "dotenvx run -- node tools/decodePool.js",
     "price:pool": "dotenvx run -- node tools/priceFromPool.js",
     "check:licenses": "node scripts/check-licenses.mjs",
-    "test": "jest"
+    "format": "prettier --write src docs/cli-contract.md docs/migration.md tsconfig.json vitest.config.ts eslint.config.mjs prettier.config.mjs package.json",
+    "format:check": "prettier --check src docs/cli-contract.md docs/migration.md tsconfig.json tsconfig.build.json vitest.config.ts eslint.config.mjs prettier.config.mjs",
+    "lint": "eslint src eslint.config.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').writeFileSync('dist/package.json', JSON.stringify({ type: 'module' }, null, 2) + '\\n')\"",
+    "test": "jest && vitest run --coverage"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",
     "@dotenvx/dotenvx": "^1.51.4",
     "@solana-tracker/data-api": "^0.2.0",
-    "@solana/kit": "^5.4.0",
+    "@solana/kit": "^8.7.0",
     "@solana/web3.js": "^1.98.4",
     "winston": "^3.19.0"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^10.17.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^3.2.4"
   },
   "overrides": {
     "toml": "5.0.1",
