@@ -8,10 +8,12 @@ import type { AccountInfoResult, AccountNotification, ReadOnlyRpc } from './rpc/
 import type {
   ClosedEvent,
   ErrorEvent,
+  ErrorReason,
   MigratedEvent,
   PoolSnapshotEvent,
   ProviderSwitchEvent,
 } from './types.js';
+import { redactText } from './redact.js';
 import { VenueError } from './venues/errors.js';
 import type { SubscriptionHub } from './subscriptions.js';
 import { createMintDecimalsCache } from './venues/mintCache.js';
@@ -86,7 +88,12 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     }
   }
 
-  function emitError(watch: PoolWatch, reason: string, slot: number | null): void {
+  function emitError(
+    watch: PoolWatch,
+    reason: ErrorReason,
+    message: string,
+    slot: number | null,
+  ): void {
     if (watch.phase === 'closed' || watch.phase === 'migrated' || watch.phase === 'error') return;
     watch.phase = 'error';
     const event: ErrorEvent = {
@@ -97,22 +104,7 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
       slot,
       tsMs: options.clock.now(),
       reason,
-    };
-    emit(event);
-    releasePool(watch);
-  }
-
-  function emitClosed(watch: PoolWatch, reason: string, slot: number | null): void {
-    if (watch.phase === 'closed' || watch.phase === 'migrated' || watch.phase === 'error') return;
-    watch.phase = 'closed';
-    const event: ClosedEvent = {
-      type: 'closed',
-      version: 1,
-      pool: watch.pool,
-      venue: watch.venue ?? null,
-      slot,
-      tsMs: options.clock.now(),
-      reason,
+      message: redactText(message),
     };
     emit(event);
     releasePool(watch);
@@ -187,11 +179,11 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
   async function decodeWatch(watch: PoolWatch): Promise<PoolDecode | undefined> {
     const poolAccount = watch.accounts.get(watch.pool)?.info;
     if (!poolAccount) {
-      emitClosed(watch, 'pool account is missing', contextSlot(watch) || null);
+      emitError(watch, 'accountClosed', 'pool account is missing', contextSlot(watch) || null);
       return undefined;
     }
     if (poolAccount.lamports === 0n) {
-      emitClosed(watch, 'pool account is closed', Number(poolAccount.slot));
+      emitError(watch, 'accountClosed', 'pool account is closed', Number(poolAccount.slot));
       return undefined;
     }
     const orientation =
@@ -217,10 +209,18 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     );
     if (!decoded.ok) {
       if (decoded.error.code === 'unknownDecimals') {
-        emitError(watch, 'decimalsUnavailable', Number(poolAccount.slot));
+        emitError(watch, 'decimalsUnavailable', decoded.error.message, Number(poolAccount.slot));
         return undefined;
       }
-      emitClosed(watch, decoded.error.message, Number(poolAccount.slot));
+      if (decoded.error.code === 'unknownOwner') {
+        emitError(watch, 'unsupportedVenue', decoded.error.message, Number(poolAccount.slot));
+        return undefined;
+      }
+      if (decoded.error.code === 'missingAccount') {
+        emitError(watch, 'accountClosed', decoded.error.message, Number(poolAccount.slot));
+        return undefined;
+      }
+      emitError(watch, 'decodeFailed', decoded.error.message, Number(poolAccount.slot));
       return undefined;
     }
     watch.venue = decoded.value.state.venue;
@@ -249,7 +249,12 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     for (const account of watch.required) {
       const cached = watch.accounts.get(account);
       if (!cached?.info || cached.info.lamports === 0n) {
-        emitClosed(watch, `account ${account} is closed`, contextSlot(watch) || null);
+        emitError(
+          watch,
+          'accountClosed',
+          `account ${account} is closed`,
+          contextSlot(watch) || null,
+        );
         return;
       }
     }
@@ -291,18 +296,17 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
       await options.hub.whenReady();
       const discovered = await options.rpc.getAccountInfo(watch.pool);
       if (!discovered) {
-        emitClosed(watch, 'pool account is missing', null);
+        emitError(watch, 'accountClosed', 'pool account is missing', null);
         return;
       }
       let related;
       try {
         related = relatedPoolAccounts(discovered.owner, discovered.data);
       } catch (error) {
-        emitClosed(
-          watch,
-          error instanceof Error ? error.message : 'pool account could not be decoded',
-          Number(discovered.slot),
-        );
+        const message =
+          error instanceof Error ? error.message : 'pool account could not be decoded';
+        const reason = message.startsWith('No venue adapter') ? 'unsupportedVenue' : 'decodeFailed';
+        emitError(watch, reason, message, Number(discovered.slot));
         return;
       }
       watch.venue = related.venue;
@@ -330,11 +334,12 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
       await publishIfConsistent(watch);
     } catch (error) {
       if (error instanceof VenueError && error.code === 'unknownDecimals') {
-        emitError(watch, 'decimalsUnavailable', contextSlot(watch) || null);
+        emitError(watch, 'decimalsUnavailable', error.message, contextSlot(watch) || null);
         return;
       }
-      emitClosed(
+      emitError(
         watch,
+        'decodeFailed',
         error instanceof Error ? error.message : 'pool sync failed',
         contextSlot(watch) || null,
       );
@@ -385,7 +390,12 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
         try {
           await syncPool(watch);
         } catch (error) {
-          emitClosed(watch, error instanceof Error ? error.message : 'pool watch failed', null);
+          emitError(
+            watch,
+            'decodeFailed',
+            error instanceof Error ? error.message : 'pool watch failed',
+            null,
+          );
         }
       }
     },

@@ -34,9 +34,11 @@ export {
 } from './poolStream.js';
 export { installShutdownSignals, type SignalSource } from './shutdown.js';
 export type {
+  CandleEvent,
   ClosedEvent,
   Commitment,
   ErrorEvent,
+  ErrorReason,
   GapEvent,
   LogLevel,
   MigratedEvent,

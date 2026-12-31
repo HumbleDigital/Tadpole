@@ -67,4 +67,54 @@ describe('config validation extras', () => {
     expect(config.outputFormat).toBe('text');
     expect(config.logLevel).toBe('error');
   });
+
+  it('lets an explicit output format win over the auto default', () => {
+    expect(loadTadpoleConfig({ ...missing, argv: ['--format', 'text'] }).outputFormat).toBe('text');
+    expect(loadTadpoleConfig({ ...missing, argv: ['--json'] }).outputFormat).toBe('ndjson');
+    expect(
+      loadTadpoleConfig({ ...missing, env: { TADPOLE_OUTPUT_FORMAT: 'text' } }).outputFormat,
+    ).toBe('text');
+    expect(
+      loadTadpoleConfig({
+        ...missing,
+        argv: ['--config', 'fmt.json'],
+        readFile: () => JSON.stringify({ outputFormat: 'text' }),
+      }).outputFormat,
+    ).toBe('text');
+    expect(loadTadpoleConfig({ ...missing, argv: ['--format', 'auto'] }).outputFormat).toBe('auto');
+  });
+
+  it('rejects --json when another explicit format is set', () => {
+    expect(() => loadTadpoleConfig({ ...missing, argv: ['--json', '--format', 'text'] })).toThrow(
+      /--json conflicts/,
+    );
+  });
+
+  it('parses comma-separated pool and interval lists and rejects empty entries', () => {
+    const poolA = 'So11111111111111111111111111111111111111112';
+    const poolB = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+    const config = loadTadpoleConfig({
+      ...missing,
+      env: {
+        TADPOLE_POOLS: ` ${poolA} , ${poolB} `,
+        TADPOLE_CANDLE_INTERVALS: ' 1m, 5m ',
+      },
+    });
+    expect(config.pools).toEqual([poolA, poolB]);
+    expect(config.candleIntervals).toEqual(['1m', '5m']);
+
+    expect(() =>
+      loadTadpoleConfig({ ...missing, env: { TADPOLE_POOLS: `${poolA},,${poolB}` } }),
+    ).toThrow(/empty entries/);
+    expect(() =>
+      loadTadpoleConfig({ ...missing, env: { TADPOLE_CANDLE_INTERVALS: '1m,' } }),
+    ).toThrow(/empty entries/);
+    expect(() =>
+      loadTadpoleConfig({
+        ...missing,
+        argv: ['--config', 'lists.json'],
+        readFile: () => JSON.stringify({ pools: [poolA, ''] }),
+      }),
+    ).toThrow(/empty entries/);
+  });
 });

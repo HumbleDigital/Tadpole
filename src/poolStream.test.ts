@@ -288,7 +288,12 @@ describe('createPoolStream', () => {
     seedCpmm(ctx.network, POOL_B, BASE_VAULT_B, QUOTE_VAULT_B);
     ctx.network.accounts.delete(POOL_B);
     await ctx.stream.watch([POOL_B, POOL]);
-    await waitFor(() => ctx.events.some((event) => event.type === 'closed'));
+    await waitFor(() =>
+      ctx.events.some(
+        (event) =>
+          event.type === 'error' && event.pool === POOL_B && event.reason === 'accountClosed',
+      ),
+    );
     await waitFor(() =>
       ctx.events.some((event) => event.type === 'snapshot' && event.pool === POOL),
     );
@@ -331,7 +336,11 @@ describe('createPoolStream', () => {
       ctx.events.some((event) => event.type === 'snapshot' && event.pool === POOL_B),
     );
     const error = ctx.events.find((event) => event.type === 'error' && event.pool === POOL);
-    expect(error).toMatchObject({ type: 'error', reason: 'decimalsUnavailable' });
+    expect(error).toMatchObject({
+      type: 'error',
+      reason: 'decimalsUnavailable',
+    });
+    expect(error && 'message' in error && error.message.length > 0).toBe(true);
     expect(ctx.events.some((event) => event.type === 'snapshot' && event.pool === POOL)).toBe(
       false,
     );

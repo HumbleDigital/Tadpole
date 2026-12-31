@@ -19,22 +19,26 @@ This page restates the frozen CLI contract in `docs/cli-contract.md`. Command im
 
 - `tadpole demo`
 - `tadpole snapshot <pool>`
-- `tadpole watch <pool...>` with `--json`, `--replay <file>`, and `--record <file>`
-- `tadpole decode`
-- `tadpole inspect`
+- `tadpole watch <pool...>` with `--json`, `--format`, `--replay <file>`, and `--record <file>`
+- `tadpole decode [<pool>]`
+- `tadpole inspect [<account>]`
 - Optional `tadpole discover <mint>`, which needs a user-supplied SolanaTracker key. Core commands never load that client.
 
 `decode` uses the typed venue registry in `src/venues`. Tadpole 2.0 removes `idl/manifest.json`. Supported venues are Raydium AMM v4, CPMM, CLMM, and LaunchLab, Meteora DLMM, DAMM v2, and dynamic bonding curve, Pump.fun bonding curve, and Pump AMM. Program ids are listed in `docs/cli-contract.md`. Raydium CLMM, Raydium LaunchLab, Meteora DLMM, Meteora DAMM v2, and Meteora dynamic bonding curve land with 2.0.
 
 Pump.fun bonding curve accounts need `--base-mint` or `--quote-mint`.
 
+## Exit codes
+
+These codes apply to every command. Success exits `0`. Usage error exits `2`. RPC failure exits `3`. Decode failure exits `4`.
+
 ## Removals and streams
 
 - 2.0 removes `VAULT_ENCODING`.
 - 2.0 removes `idl/manifest.json`.
 - 2.0 removes `logs/app.log` and `logs/poolTicks.log`.
-- When stdout is a TTY, Tadpole prints human-readable output.
-- Tadpole writes NDJSON on stdout when `--json` is set, and when stdout is not a TTY.
+- An explicit output format from `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the config file always wins over TTY detection. `text` on a pipe writes text.
+- When no output format is set, Tadpole writes text on a TTY and NDJSON otherwise.
 - Logs always go to stderr.
 - Recording happens only via `--record`.
 - Credentials in URLs are redacted everywhere.
@@ -47,17 +51,23 @@ Precedence is CLI flags, then environment variables, then an optional JSON confi
 - Fallback RPC URL: `TADPOLE_RPC_FALLBACK_URL`.
 - SolanaTracker API key: `SOLANATRACKER_DATA_API_KEY`.
 - Other settings use the `TADPOLE_*` names in `docs/cli-contract.md`.
+- `TADPOLE_POOLS` and `TADPOLE_CANDLE_INTERVALS` are comma-separated. Whitespace around each entry is trimmed. Empty entries are rejected.
+- Unset `outputFormat` means `auto`.
 
 ## PoolTick, events, and recordings
 
 - `PoolTick` schema version is `1`. Prices are quote units per base unit. Raw reserves are integer strings in JSON. Slot and freshness (`stalenessMs`) are included. Reserve changes use `kind: "reserveChange"`.
-- Events `stale`, `gap`, `closed`, `migrated`, and `providerSwitch` share `version`, `pool`, `venue`, `slot`, and `tsMs`. The discriminator field is `type`.
+- UI reserves are required numbers. If mint decimals cannot be read from SPL Token or Token-2022 mint accounts, that pool emits an `error` event and no ticks.
+- Ticks include `health` (`fresh`, `stale`, or `closed`), rolling quote-reserve change over 60 seconds (`quoteReserveChangeNet` and `quoteReserveChangeAbs`, labeled as reserve change and not volume), and `priceImpactCp` for constant-product venues.
+- Candles are a separate `candle` event with the shared envelope plus `interval`, open, high, low, close, period start and end, and `updateCount`. Candles are price candles from observed ticks, not traded volume.
+- Events `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, and `providerSwitch` share `version`, `pool`, `venue`, `slot`, and `tsMs`. The discriminator field is `type`. `ProviderSwitchEvent` extends that envelope.
+- `error` carries `reason` and `message`. Reason codes are `decimalsUnavailable`, `decodeFailed`, `unsupportedVenue`, and `accountClosed`.
 - `--record` writes NDJSON. The first line is a header with `format`, `version`, `created`, and `tadpoleVersion`. Later lines are raw account-update and lifecycle events. `watch --replay` and `demo` reuse that file. Recordings omit endpoints, URLs, and keys.
 
 ## Decode and inspect
 
 - `decode` and `inspect` take a positional address for an RPC fetch, or `--data` with `--owner` for offline work.
-- Success exits `0`. Usage error exits `2`. RPC failure exits `3`. Decode failure exits `4`.
+- Decimals are read from chain. Unresolved decimals are a decode failure. Decode and inspect never emit null UI reserves.
 
 ## Legacy mapping
 
