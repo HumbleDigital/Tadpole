@@ -137,20 +137,36 @@ export async function runLiveWatch(
     recorder?.close();
   };
 
-  await pipeline.watch(pools);
-
-  await new Promise<void>((resolve) => {
-    const finish = (): void => {
-      close();
-      resolve();
-    };
-    if (io.abortSignal) {
-      if (io.abortSignal.aborted) {
-        finish();
-        return;
-      }
+  let resolveRun: (() => void) | undefined;
+  const runDone = new Promise<void>((resolve) => {
+    resolveRun = resolve;
+  });
+  const finish = (): void => {
+    close();
+    resolveRun?.();
+  };
+  const uninstallSignals = installShutdownSignals(finish);
+  if (io.abortSignal) {
+    if (io.abortSignal.aborted) {
+      finish();
+    } else {
       io.abortSignal.addEventListener('abort', finish, { once: true });
     }
-    installShutdownSignals(finish);
-  });
+  }
+
+  try {
+    if (!closed) {
+      await pipeline.watch(pools);
+    }
+    if (!closed) {
+      await runDone;
+    }
+  } finally {
+    uninstallSignals();
+    if (io.abortSignal) {
+      io.abortSignal.removeEventListener('abort', finish);
+    }
+    close();
+    resolveRun?.();
+  }
 }

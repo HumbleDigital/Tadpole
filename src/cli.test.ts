@@ -57,6 +57,19 @@ function rpcDeps(network: ReturnType<typeof createFakeNetwork>) {
 }
 
 describe('runCli', () => {
+  it('prints subcommand help and exits 0', async () => {
+    const stdout = capture();
+    const code = await runCli({
+      argv: ['watch', '--help'],
+      stdout: stdout.writer,
+      stderr: capture().writer,
+      env: {},
+    });
+    expect(code).toBe(0);
+    expect(stdout.text()).toContain('Usage: tadpole watch <pool...>');
+    expect(stdout.text()).not.toContain('Commands:');
+  });
+
   it('exits 2 for usage errors and --json conflicts', async () => {
     const stderr = capture();
     expect(await runCli({ argv: [], stderr: stderr.writer, env: {} })).toBe(2);
