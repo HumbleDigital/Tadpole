@@ -177,8 +177,16 @@ export type RecordHeader = {
   readonly tadpoleVersion: string;
 };
 
+export type RecordAccountValue = {
+  readonly owner: Address;
+  readonly lamports: string;
+  readonly executable: boolean;
+  readonly data: string;
+};
+
 export type RecordAccountUpdate = {
   readonly type: 'accountUpdate';
+  readonly tsMs: number;
   readonly pool: Address;
   readonly account: Address;
   readonly owner: Address;
@@ -188,13 +196,62 @@ export type RecordAccountUpdate = {
   readonly data: string;
 };
 
+export type RecordSnapshot = {
+  readonly type: 'snapshot';
+  readonly tsMs: number;
+  readonly slot: number;
+  readonly method: 'getAccountInfo' | 'getMultipleAccounts';
+  readonly accounts: readonly Address[];
+  readonly values: ReadonlyArray<RecordAccountValue | null>;
+};
+
+export type RecordSlot = {
+  readonly type: 'slot';
+  readonly tsMs: number;
+  readonly slot: number;
+};
+
+export type RecordDisconnect = {
+  readonly type: 'disconnect';
+  readonly tsMs: number;
+  readonly reason: string;
+};
+
+export type RecordReconnect = {
+  readonly type: 'reconnect';
+  readonly tsMs: number;
+};
+
+export type RecordProviderSwitch = {
+  readonly type: 'providerSwitch';
+  readonly tsMs: number;
+  readonly from: RpcProviderId;
+  readonly to: RpcProviderId;
+  readonly reason: string;
+};
+
 export type RecordLifecycleEvent = {
   readonly type: 'closed' | 'migrated';
+  readonly version: 1;
   readonly pool: Address;
   readonly venue: VenueId | null;
   readonly slot: number | null;
   readonly tsMs: number;
   readonly reason?: string;
   readonly fromPool?: Address;
-  readonly toPool?: Address;
+  readonly toPool?: Address | null;
+};
+
+export type RecordEvent =
+  | RecordAccountUpdate
+  | RecordSnapshot
+  | RecordSlot
+  | RecordDisconnect
+  | RecordReconnect
+  | RecordProviderSwitch
+  | RecordLifecycleEvent;
+
+export type RecordFile = {
+  readonly header: RecordHeader;
+  readonly events: readonly RecordEvent[];
 };
