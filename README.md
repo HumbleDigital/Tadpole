@@ -37,16 +37,17 @@ git clone https://github.com/HumbleDigital/Tadpole.git
 cd Tadpole
 npm ci
 npm run build
+npm link
 ```
 
-Invoke the built CLI from the repository root with `node dist/cli.js <command>` (or `npm run demo` for the NDJSON demo). `package.json` declares `bin.tadpole` as `./dist/cli.js`.
+After `npm link`, run `tadpole <command>` (or `npm run demo` for the NDJSON demo). Without `npm link`, run `node dist/cli.js <command>`. The package is unpublished. `npx tadpole` resolves to an unrelated registry package while Tadpole is unpublished.
 
 ### 2. Run the offline demo
 
 Run the bundled replay with no environment variables or network access. It streams fixture data through the full pipeline, including multiple pools, a simulated disconnect and recovery, ticks, and candles.
 
 ```bash
-node dist/cli.js demo
+tadpole demo
 ```
 
 ### 3. Take a live snapshot
@@ -54,7 +55,7 @@ node dist/cli.js demo
 Fetch the latest on-chain state for a pool address over standard Solana RPC. Tadpole detects the venue from the pool account's owner program.
 
 ```bash
-node dist/cli.js snapshot <pool>
+tadpole snapshot <pool>
 ```
 
 ### 4. Watch multiple pools
@@ -62,13 +63,13 @@ node dist/cli.js snapshot <pool>
 Stream live updates across one or more pools over a shared WebSocket connection.
 
 ```bash
-node dist/cli.js watch <pool1> <pool2>
+tadpole watch <pool1> <pool2>
 ```
 
 The default output format is `auto`, which prints human-readable text when stdout is a terminal and newline-delimited JSON (NDJSON) when stdout is not a terminal. An explicit format takes precedence over terminal detection. Set it with `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the `outputFormat` config key. `--json` selects NDJSON. If you select `text`, Tadpole writes text even when stdout is a pipe. Logs always go to stderr. You can also use `--json` with `tadpole decode` and `tadpole inspect`.
 
 ```bash
-node dist/cli.js watch <pool1> <pool2> --json
+tadpole watch <pool1> <pool2> --json
 ```
 
 ## Features
@@ -81,7 +82,7 @@ node dist/cli.js watch <pool1> <pool2> --json
 
   Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is David Carolan's referral link.
 
-- **CLI and TypeScript library.** Run `node dist/cli.js` from the terminal or import the strict TypeScript ESM library from `@humbledigital/tadpole` (`dist/index.js`, with subpath exports in `package.json`).
+- **CLI and TypeScript library.** Run `tadpole` from the terminal or import the strict TypeScript ESM library from `@humbledigital/tadpole` (`dist/index.js`, with subpath exports in `package.json`).
 
 ## Documentation
 

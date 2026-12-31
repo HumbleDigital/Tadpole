@@ -36,7 +36,7 @@ tadpole demo
 
 The demo runs in a few seconds and shows multiple pools, ticks, candles, and a simulated disconnect and recovery.
 
-Terminal output (excerpt from `node dist/cli.js demo`):
+Terminal output (excerpt from `tadpole demo`):
 
 ```text
 info Running Tadpole demo
@@ -47,7 +47,7 @@ type=gap pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm sl
 type=stale pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-cpmm slot=22 tsMs=1700000026512 stalenessMs=12001
 ```
 
-NDJSON output (excerpt from `node dist/cli.js demo --json`):
+NDJSON output (excerpt from `tadpole demo --json`):
 
 ```json
 {"version":1,"tsMs":1700000000000,"slot":10,"venue":"raydium-cpmm","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","baseMint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","quoteMint":"So11111111111111111111111111111111111111112","priceQuotePerBase":2,"baseReserve":"2000000","quoteReserve":"4000000000","baseDecimals":6,"quoteDecimals":9,"baseReserveUi":2,"quoteReserveUi":4,"stalenessMs":0,"health":"fresh","reserveChange":null,"quoteReserveChangeWindowMs":60000,"quoteReserveChangeNet":null,"quoteReserveChangeAbs":null,"priceImpactCp":0.009901000000000049}
@@ -63,14 +63,14 @@ Fetches the current on-chain state for one pool account, detects the venue from 
 tadpole snapshot <pool>
 ```
 
-Terminal output from `node dist/cli.js snapshot 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
+Terminal output from `tadpole snapshot 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
 
 ```text
 pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-amm-v4 slot=488294393 priceQuotePerBase=59.286191573574726 baseReserveUi=78092.509216541 quoteReserveUi=4629807.461873 stalenessMs=0 health=fresh quoteReserveChangeNet=null quoteReserveChangeAbs=null priceImpactCp=0.009900990105547283
 type=candle pool=58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 venue=raydium-amm-v4 slot=488294393 tsMs=1798741879886 interval=1m open=59.286191573574726 high=59.286191573574726 low=59.286191573574726 close=59.286191573574726 startTsMs=1798741860000 endTsMs=1798741920000 updateCount=1
 ```
 
-NDJSON output from `node dist/cli.js snapshot 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
+NDJSON output from `tadpole snapshot 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
 
 ```json
 {"version":1,"tsMs":1798741880221,"slot":488294395,"venue":"raydium-amm-v4","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","baseMint":"So11111111111111111111111111111111111111112","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","priceQuotePerBase":59.28621715221509,"baseReserve":"78092492391379","quoteReserve":"4629808461873","baseDecimals":9,"quoteDecimals":6,"baseReserveUi":78092.492391379,"quoteReserveUi":4629808.461873,"stalenessMs":0,"health":"fresh","reserveChange":null,"quoteReserveChangeWindowMs":60000,"quoteReserveChangeNet":null,"quoteReserveChangeAbs":null,"priceImpactCp":0.009900990104851569}
@@ -97,7 +97,7 @@ tadpole watch --replay <file>
 
 A recording is an NDJSON file with a header followed by raw account-update and lifecycle events. See [recording and replay format](output-schema.md#recording-and-replay-format).
 
-Recording header and live watch NDJSON excerpt (`node dist/cli.js watch 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json --record session.ndjson`):
+Recording header and live watch NDJSON excerpt (`tadpole watch 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json --record session.ndjson`):
 
 ```json
 {"format":"tadpole-record","version":1,"created":"2026-12-31T18:31:35.958Z","tadpoleVersion":"2.0.0"}
@@ -105,7 +105,7 @@ Recording header and live watch NDJSON excerpt (`node dist/cli.js watch 58oQChx4
 ...
 ```
 
-Replay output (`node dist/cli.js watch --replay session.ndjson --json`):
+Replay output (`tadpole watch --replay session.ndjson --json`):
 
 ```json
 {"version":1,"tsMs":1798741896289,"slot":488294472,"venue":"raydium-amm-v4","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","baseMint":"So11111111111111111111111111111111111111112","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","priceQuotePerBase":59.291638847584785,"baseReserve":"78088927243029","quoteReserve":"4630020472089","baseDecimals":9,"quoteDecimals":6,"baseReserveUi":78088.927243029,"quoteReserveUi":4630020.472089,"stalenessMs":0,"health":"fresh","reserveChange":null,"quoteReserveChangeWindowMs":60000,"quoteReserveChangeNet":null,"quoteReserveChangeAbs":null,"priceImpactCp":0.00990099010655446}
@@ -130,7 +130,7 @@ tadpole decode <pool> --data <base64> --owner <program-id>
 
 Terminal output prints labeled lines for venue, pool, owner, slot, base mint, quote mint, raw reserves, decimals, and `priceQuotePerBase`. When the resolved output format is NDJSON, Tadpole writes one NDJSON object with the fields in [output schema](output-schema.md#decode-and-inspect).
 
-Terminal output from `node dist/cli.js decode 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
+Terminal output from `tadpole decode 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
 
 ```text
 venue: raydium-amm-v4
@@ -146,7 +146,7 @@ quoteDecimals: 6
 priceQuotePerBase: 59.28621715221509
 ```
 
-NDJSON output from `node dist/cli.js decode 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
+NDJSON output from `tadpole decode 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
 
 ```json
 {
@@ -181,7 +181,7 @@ tadpole inspect --data <base64> --owner <program-id>
 
 Terminal output prints labeled lines for address, owner, slot, lamports, executable, and data length. If the owner is a supported venue, it also prints the decode result. When the resolved output format is NDJSON, Tadpole writes one NDJSON object with the fields in [output schema](output-schema.md#decode-and-inspect).
 
-Terminal output from `node dist/cli.js inspect 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
+Terminal output from `tadpole inspect 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2`:
 
 ```text
 account: 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2
@@ -197,7 +197,7 @@ quoteMint: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 priceQuotePerBase: 59.286242730860394
 ```
 
-NDJSON output from `node dist/cli.js inspect 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
+NDJSON output from `tadpole inspect 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
 
 ```json
 {

@@ -64,7 +64,7 @@ The estimate uses the constant-product formula with no fee: `(spotPrice - execut
 
 #### Sample `PoolTick` (NDJSON)
 
-Captured from `node dist/cli.js demo --json`:
+Captured from `tadpole demo --json`:
 
 ```json
 {
@@ -198,7 +198,7 @@ Common fields follow the nullability listed above, with the exceptions noted for
 
 ### Sample event NDJSON lines
 
-Captured from `node dist/cli.js demo --json` (`candle`, `gap`, `migrated`, `stale`) and `node dist/cli.js watch So11111111111111111111111111111111111111112 --json` (`error`):
+Captured from `tadpole demo --json` (`candle`, `gap`, `migrated`, `stale`) and `tadpole watch So11111111111111111111111111111111111111112 --json` (`error`):
 
 ```json
 {"type":"candle","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":10,"tsMs":1700000000000,"interval":"1m","open":2,"high":2,"low":2,"close":2,"startTsMs":1699999980000,"endTsMs":1700000040000,"updateCount":1}
@@ -208,7 +208,7 @@ Captured from `node dist/cli.js demo --json` (`candle`, `gap`, `migrated`, `stal
 {"type":"error","version":1,"pool":"So11111111111111111111111111111111111111112","venue":null,"slot":488294572,"tsMs":1798741918587,"reason":"unsupportedVenue","message":"No venue adapter for owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"}
 ```
 
-`node dist/cli.js demo --json` does not emit `closed` or `providerSwitch`. The two lines below are the exact stdout NDJSON objects asserted by `src/poolStream.test.ts`.
+`tadpole demo --json` does not emit `closed` or `providerSwitch`. The two lines below are the exact stdout NDJSON objects asserted by `src/poolStream.test.ts`.
 
 ```json
 {"type":"providerSwitch","version":1,"pool":null,"venue":null,"slot":null,"tsMs":1000,"from":"primary","to":"fallback","reason":"primary down"}
