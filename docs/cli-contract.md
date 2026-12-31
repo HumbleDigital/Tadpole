@@ -38,9 +38,11 @@ These codes apply to every command.
 | `3`  | RPC failure    |
 | `4`  | Decode failure |
 
+A conflicting `--json` flag with `--format` or `--output-format` is a usage error and exits `2`.
+
 ## Output
 
-An explicit output format always wins over TTY detection. Set it with `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the config file key `outputFormat`. `--json` sets the format to `ndjson`. When the format is `text`, Tadpole writes text even if stdout is a pipe.
+An explicit output format always wins over TTY detection. Set it with `--json`, `--format`, `--output-format`, `TADPOLE_OUTPUT_FORMAT`, or the config file key `outputFormat`. `--json` is an alias for `--output-format ndjson` and for `--format ndjson`. When `--json` and an explicit `--format` or `--output-format` both appear with conflicting values, for example `--json --format text`, config resolution fails with a usage error. When they agree, for example `--json --format ndjson`, resolution succeeds. When the format is `text`, Tadpole writes text even if stdout is a pipe.
 
 When no output format is set, Tadpole uses auto detection. Auto writes text when stdout is a TTY and NDJSON when stdout is not a TTY. Logs always go to stderr.
 
@@ -86,8 +88,9 @@ Constant-product venues are `raydium-amm-v4`, `raydium-amm`, `raydium-cpmm`, and
 
 Shared flags for both commands:
 
-- `--json` forces NDJSON on stdout.
+- `--json` is an alias for `--output-format ndjson` and for `--format ndjson`.
 - `--format <auto|ndjson|text>` and `--output-format <auto|ndjson|text>` set the output format.
+- If `--json` and `--format` or `--output-format` disagree, Tadpole exits `2`. Matching `ndjson` values are allowed.
 - `--base-mint <mint>` and `--quote-mint <mint>` set orientation.
 - `--config <path>` selects the JSON config file.
 
@@ -155,7 +158,7 @@ The optional JSON config file is `tadpole.config.json` in the working directory,
 | Log level               | `TADPOLE_LOG_LEVEL`                  | `--log-level`                             | `logLevel`                 | `info`                                     |
 | Output format           | `TADPOLE_OUTPUT_FORMAT`              | `--json`, `--format`, `--output-format`   | `outputFormat`             | `auto`                                     |
 
-`--json` sets `outputFormat` to `ndjson`. An explicit `text` or `ndjson` value always wins over TTY detection.
+`--json` is an alias for `--output-format ndjson` and for `--format ndjson`. An explicit `text` or `ndjson` value always wins over TTY detection. A conflicting `--json` combination is a usage error.
 
 `src/config.ts` reads every environment variable in this table except `SOLANATRACKER_DATA_API_KEY`. `discover` reads `SOLANATRACKER_DATA_API_KEY`. Core commands never load that client.
 

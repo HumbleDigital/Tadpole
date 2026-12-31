@@ -191,7 +191,7 @@ export type RecordAccountUpdate = {
 export type RecordLifecycleEvent = {
   readonly type: 'closed' | 'migrated';
   readonly pool: Address;
-  readonly venue: VenueId;
+  readonly venue: VenueId | null;
   readonly slot: number | null;
   readonly tsMs: number;
   readonly reason?: string;

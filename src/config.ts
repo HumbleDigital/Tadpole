@@ -269,6 +269,8 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
   const layer: PartialLayer = {};
   const pools: string[] = [];
   const intervals: string[] = [];
+  let jsonFlag = false;
+  let explicitFormat: string | undefined;
 
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
@@ -328,13 +330,10 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
         break;
       case '--output-format':
       case '--format':
-        layer.outputFormat = consume();
+        explicitFormat = consume();
         break;
       case '--json':
-        if (layer.outputFormat !== undefined && layer.outputFormat !== 'ndjson') {
-          fail('Invalid output format: --json conflicts with --format');
-        }
-        layer.outputFormat = 'ndjson';
+        jsonFlag = true;
         break;
       case '--rpc-url':
       case '--rpc-fallback-url':
@@ -347,6 +346,14 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
 
   if (pools.length > 0) layer.pools = pools;
   if (intervals.length > 0) layer.candleIntervals = intervals;
+  if (jsonFlag && explicitFormat !== undefined && explicitFormat !== 'ndjson') {
+    fail('Invalid output format: --json conflicts with --format');
+  }
+  if (jsonFlag) {
+    layer.outputFormat = 'ndjson';
+  } else if (explicitFormat !== undefined) {
+    layer.outputFormat = explicitFormat;
+  }
   return layer;
 }
 

@@ -9,6 +9,7 @@ import type {
   ClosedEvent,
   ErrorEvent,
   ErrorReason,
+  GapEvent,
   MigratedEvent,
   PoolSnapshotEvent,
   ProviderSwitchEvent,
@@ -22,7 +23,7 @@ import type { VenueRegistry } from './venues/registry.js';
 import type { DecodeContext, PoolDecode } from './venues/types.js';
 
 export type PoolStreamEvent =
-  PoolSnapshotEvent | ClosedEvent | MigratedEvent | ProviderSwitchEvent | ErrorEvent;
+  PoolSnapshotEvent | ClosedEvent | GapEvent | MigratedEvent | ProviderSwitchEvent | ErrorEvent;
 
 export type PoolStreamOptions = {
   readonly rpc: ReadOnlyRpc;
@@ -60,6 +61,8 @@ type PoolWatch = {
   readonly unwatch: Array<() => void>;
   readonly watched: Set<Address>;
   syncing: boolean;
+  lastPublishedSlot: number | undefined;
+  pendingGap: boolean;
 };
 
 export function createPoolStream(options: PoolStreamOptions): PoolStream {
@@ -108,6 +111,34 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     };
     emit(event);
     releasePool(watch);
+  }
+
+  function emitClosed(watch: PoolWatch, reason: string, slot: number | null): void {
+    const event: ClosedEvent = {
+      type: 'closed',
+      version: 1,
+      pool: watch.pool,
+      venue: watch.venue ?? null,
+      slot,
+      tsMs: options.clock.now(),
+      reason,
+    };
+    emit(event);
+  }
+
+  function emitGap(watch: PoolWatch, fromSlot: number, toSlot: number): void {
+    if (!watch.venue) return;
+    const event: GapEvent = {
+      type: 'gap',
+      version: 1,
+      pool: watch.pool,
+      venue: watch.venue,
+      slot: toSlot,
+      tsMs: options.clock.now(),
+      fromSlot: BigInt(fromSlot),
+      toSlot: BigInt(toSlot),
+    };
+    emit(event);
   }
 
   function emitMigrated(watch: PoolWatch, decode: PoolDecode, slot: number): void {
@@ -179,10 +210,12 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
   async function decodeWatch(watch: PoolWatch): Promise<PoolDecode | undefined> {
     const poolAccount = watch.accounts.get(watch.pool)?.info;
     if (!poolAccount) {
+      emitClosed(watch, 'pool account is missing', contextSlot(watch) || null);
       emitError(watch, 'accountClosed', 'pool account is missing', contextSlot(watch) || null);
       return undefined;
     }
     if (poolAccount.lamports === 0n) {
+      emitClosed(watch, 'pool account is closed', Number(poolAccount.slot));
       emitError(watch, 'accountClosed', 'pool account is closed', Number(poolAccount.slot));
       return undefined;
     }
@@ -217,6 +250,7 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
         return undefined;
       }
       if (decoded.error.code === 'missingAccount') {
+        emitClosed(watch, decoded.error.message, Number(poolAccount.slot));
         emitError(watch, 'accountClosed', decoded.error.message, Number(poolAccount.slot));
         return undefined;
       }
@@ -249,6 +283,7 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     for (const account of watch.required) {
       const cached = watch.accounts.get(account);
       if (!cached?.info || cached.info.lamports === 0n) {
+        emitClosed(watch, `account ${account} is closed`, contextSlot(watch) || null);
         emitError(
           watch,
           'accountClosed',
@@ -266,6 +301,11 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
       return;
     }
     watch.phase = 'live';
+    if (watch.pendingGap && watch.lastPublishedSlot !== undefined) {
+      emitGap(watch, watch.lastPublishedSlot, slot);
+    }
+    watch.pendingGap = false;
+    watch.lastPublishedSlot = slot;
     emitSnapshot(watch, decoded, slot);
   }
 
@@ -291,11 +331,15 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
     watch.syncing = true;
     watch.phase = 'syncing';
     watch.buffer = [];
+    if (watch.lastPublishedSlot !== undefined) {
+      watch.pendingGap = true;
+    }
     try {
       ensureAccountWatch(watch, watch.pool);
       await options.hub.whenReady();
       const discovered = await options.rpc.getAccountInfo(watch.pool);
       if (!discovered) {
+        emitClosed(watch, 'pool account is missing', null);
         emitError(watch, 'accountClosed', 'pool account is missing', null);
         return;
       }
@@ -385,6 +429,8 @@ export function createPoolStream(options: PoolStreamOptions): PoolStream {
           unwatch: [],
           watched: new Set(),
           syncing: false,
+          lastPublishedSlot: undefined,
+          pendingGap: false,
         };
         pools.set(pool, watch);
         try {

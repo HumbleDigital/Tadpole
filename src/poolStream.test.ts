@@ -125,6 +125,7 @@ describe('createPoolStream', () => {
     await waitFor(() => ctx.events.filter((event) => event.type === 'snapshot').length > before);
     const snapshots = ctx.events.filter((event) => event.type === 'snapshot');
     expect(snapshots.length).toBeGreaterThan(before);
+    expect(ctx.events.some((event) => event.type === 'gap')).toBe(true);
     ctx.network.setAccount(BASE_VAULT, {
       owner: TOKEN_PROGRAM_ID,
       data: vaultEntry(BASE_VAULT, BASE_MINT, 1_000_000n).data,
@@ -300,6 +301,7 @@ describe('createPoolStream', () => {
     expect(ctx.events.some((event) => event.type === 'snapshot' && event.pool === POOL_B)).toBe(
       false,
     );
+    expect(ctx.events.some((event) => event.type === 'closed' && event.pool === POOL_B)).toBe(true);
     ctx.stream.close();
     ctx.hub.close();
     ctx.rpc.close();
