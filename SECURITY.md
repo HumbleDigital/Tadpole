@@ -1,30 +1,40 @@
-<!--
-SPDX-License-Identifier: Apache-2.0
-Copyright Humble Digital LLC
--->
+# Security policy
 
-# Security Policy
+Tadpole is maintained by Humble Digital LLC.
 
 ## Reporting a vulnerability
 
-Do not open a public GitHub issue for a security report.
+Do not open a public GitHub issue for security findings.
 
-Report privately through [GitHub Security Advisories](https://github.com/HumbleDigital/Tadpole/security/advisories/new) or by email to `humbledigital+security@mail.grokbot.com`.
+Report a vulnerability privately in either of these ways:
 
-Include a description of the issue, steps to reproduce it, the affected version or commit, and any relevant logs.
+- Open a private report through [GitHub Security Advisories](https://github.com/HumbleDigital/Tadpole/security/advisories/new).
+- Send an email to `humbledigital+security@mail.grokbot.com`.
 
-The maintainers aim to acknowledge a report within 48 hours.
+Include the following details when available:
 
-## Threat model
+- A clear description of the issue and its impact.
+- Steps to reproduce or a minimal fixture.
+- The affected commit SHA or version.
+- Relevant logs with any endpoint credentials removed.
 
-Tadpole is a read-only Solana pool data tool. It does not sign transactions, load wallets, or hold private keys.
+## Scope and threat model
 
-RPC URLs come from `TADPOLE_RPC_URL`, then `RPC_URL`. The optional SolanaTracker key comes from `SOLANATRACKER_DATA_API_KEY`. Tadpole redacts credentials in those values from logs, errors, ticks, events, and recordings.
+Tadpole is a read-only CLI and TypeScript library. It holds no wallet, uses no private keys, and never signs or sends transactions.
 
-Tadpole reads the process environment. It does not load `.env` on its own.
+Reports in these areas are in scope:
 
-## Scope
+- **Credential redaction.** Leakage of API keys or credentials embedded in RPC URLs into logs, errors, recordings, or `PoolTick` output.
+- **RPC and WebSocket handling.** Denial of service, unbounded memory growth, or unsafe response handling from untrusted or malformed RPC payloads.
+- **On-chain account decoding.** Crashes, integer overflows, or mis-parsed state from truncated, malformed, or spoofed account data.
+- **Supply chain.** Vulnerable dependencies, lockfile tampering, or license compliance bypasses.
 
-Reports about credential leaks, redaction failures, unexpected network writes, and supply-chain risks are in scope.
+## Response expectations
 
-No bug bounty is offered.
+- We aim to acknowledge security reports within 48 hours.
+- Fix timelines depend on severity and maintainer bandwidth.
+- No bug bounty program is offered.
+
+## Responsible disclosure
+
+Give us a reasonable window to investigate and publish a fix before disclosing a finding publicly.
