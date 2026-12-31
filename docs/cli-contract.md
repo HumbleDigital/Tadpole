@@ -266,17 +266,18 @@ The stale gate is `12000` milliseconds.
 
 ### `closed`
 
-| Field    | Type   | Unit | Notes                |
-| -------- | ------ | ---- | -------------------- |
-| `reason` | string | text | Why the pool closed. |
+| Field    | Type               | Unit | Notes                                            |
+| -------- | ------------------ | ---- | ------------------------------------------------ |
+| `reason` | string             | text | Why the pool closed.                             |
+| `venue`  | venue id or `null` | id   | `null` when the pool owner cannot be identified. |
 
 ### `migrated`
 
-| Field      | Type     | Unit    | Notes                |
-| ---------- | -------- | ------- | -------------------- |
-| `fromPool` | address  | account | Pool that completed. |
-| `toPool`   | address  | account | Destination pool.    |
-| `venue`    | venue id | id      | Destination venue.   |
+| Field      | Type              | Unit    | Notes                                                                  |
+| ---------- | ----------------- | ------- | ---------------------------------------------------------------------- |
+| `fromPool` | address           | account | Pool that completed.                                                   |
+| `toPool`   | address or `null` | account | Destination pool. `null` when the completed account does not store it. |
+| `venue`    | venue id          | id      | Destination venue.                                                     |
 
 `pool` on `migrated` equals `fromPool`.
 

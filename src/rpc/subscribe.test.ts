@@ -15,6 +15,10 @@ function clock(): Clock {
     now: () => 0,
     random: () => 0.5,
     sleep: async () => undefined,
+    setTimeout: (handler, ms) => setTimeout(handler, ms),
+    clearTimeout: (handle) => {
+      clearTimeout(handle);
+    },
   };
 }
 

@@ -105,7 +105,7 @@ export type GapEvent = EventCommon & {
 export type ClosedEvent = EventCommon & {
   readonly type: 'closed';
   readonly pool: Address;
-  readonly venue: VenueId;
+  readonly venue: VenueId | null;
   readonly reason: string;
 };
 
@@ -113,7 +113,7 @@ export type MigratedEvent = EventCommon & {
   readonly type: 'migrated';
   readonly pool: Address;
   readonly fromPool: Address;
-  readonly toPool: Address;
+  readonly toPool: Address | null;
   readonly venue: VenueId;
 };
 
@@ -137,16 +137,28 @@ export type ErrorEvent = EventCommon & {
   readonly message: string;
 };
 
-export type ProviderSwitchEvent = {
+export type ProviderSwitchEvent = EventCommon & {
   readonly type: 'providerSwitch';
+  readonly pool: null;
+  readonly venue: null;
+  readonly slot: null;
   readonly from: RpcProviderId;
   readonly to: RpcProviderId;
   readonly reason: string;
-  readonly version?: 1;
-  readonly pool?: Address | null;
-  readonly venue?: VenueId | null;
-  readonly slot?: number | null;
-  readonly tsMs?: number;
+};
+
+export type PoolSnapshotEvent = {
+  readonly type: 'snapshot';
+  readonly version: 1;
+  readonly pool: Address;
+  readonly venue: VenueId;
+  readonly slot: number;
+  readonly tsMs: number;
+  readonly decode: {
+    readonly state: PoolState;
+    readonly complete: boolean;
+    readonly priceQuotePerBase: number | null;
+  };
 };
 
 export type TadpoleEvent =

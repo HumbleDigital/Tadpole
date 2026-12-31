@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Humble Digital LLC
 
+export type TimerHandle = ReturnType<typeof setTimeout> | number;
+
 export type Clock = {
   now(): number;
   sleep(ms: number, signal?: AbortSignal): Promise<void>;
   random(): number;
+  setTimeout(handler: () => void, ms: number): TimerHandle;
+  clearTimeout(handle: TimerHandle): void;
 };
 
 export const systemClock: Clock = {
@@ -30,5 +34,11 @@ export const systemClock: Clock = {
       };
       signal?.addEventListener('abort', onAbort, { once: true });
     });
+  },
+  setTimeout(handler, ms) {
+    return setTimeout(handler, ms);
+  },
+  clearTimeout(handle) {
+    clearTimeout(handle);
   },
 };
