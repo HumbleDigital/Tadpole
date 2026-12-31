@@ -29,16 +29,19 @@ Maintained by Humble Digital LLC as an open-source example of its Solana data en
 
 ## Quickstart
 
-Install Node.js 24 or newer. The package is unpublished, so run the CLI with `node dist/cli.js`.
+Install Node.js 24 or newer.
 
 ```bash
 git clone https://github.com/HumbleDigital/Tadpole.git
 cd Tadpole
 npm ci
 npm run build
+npm link
 node dist/cli.js --help
 node dist/cli.js demo
 ```
+
+Without `npm link`, run the same CLI with `node dist/cli.js`. The package is unpublished. `npx tadpole` resolves to an unrelated registry package while Tadpole is unpublished.
 
 ## Features
 
@@ -50,6 +53,7 @@ node dist/cli.js demo
 
 ## Documentation
 
+- [Docs index](docs/README.md) lists the files in `docs/`.
 - [CLI contract](docs/cli-contract.md) lists commands, flags, exit codes, and config.
 - [Migration notes](docs/migration.md) map the 1.x scripts to Tadpole 2.0.
 - [`.env.sample`](.env.sample) lists environment variables.

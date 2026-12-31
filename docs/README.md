@@ -1,7 +1,9 @@
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright Humble Digital LLC
+-->
+
 # Docs
 
-Use this directory for:
-- sample JSON responses (RPC, data API)
-- pool metadata references
-- decoding notes
-- any other project documentation
+- [CLI contract](cli-contract.md) lists commands, flags, exit codes, output, and config.
+- [Migration notes](migration.md) map the 1.x scripts to Tadpole 2.0.
