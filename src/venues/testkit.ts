@@ -19,6 +19,8 @@ export const USDC = address('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
 export const BASE_VAULT = address('5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1');
 export const QUOTE_VAULT = address('HRk9CMrpq7Jn9sh7mzxE8CChHG8dneX9p475QKz4Fsfc');
 export const OTHER_PROGRAM = address('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+export const CONFIG = address('4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi');
+export const GLOBAL_CONFIG = address('6s1xP3hpbAfFoNtUNF8mfHsjr2Bd97JxFJRWLbL6aHuX');
 
 export function memoryAccounts(
   entries: ReadonlyArray<{

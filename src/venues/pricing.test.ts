@@ -4,7 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import { VenueError } from './errors.js';
 import {
+  DLMM_PRICE_RELATIVE_TOLERANCE,
+  dlmmPriceYPerX,
   estimateConstantProductPriceImpact,
+  priceFromSqrtPriceX64,
   reserveChange,
   spotPriceQuotePerBase,
 } from './pricing.js';
@@ -36,6 +39,17 @@ describe('pricing helpers', () => {
     expect(impact.amountOut).toBe(50n);
     expect(impact.executionPriceQuotePerBase).toBe(0.5);
     expect(impact.priceImpact).toBe(0.5);
+  });
+
+  it('converts Q64.64 sqrt prices with decimal adjustment', () => {
+    const price = priceFromSqrtPriceX64(2n << 64n, 6, 9);
+    expect(price).toBeCloseTo(0.004);
+  });
+
+  it('computes DLMM bin prices within the documented tolerance', () => {
+    const price = dlmmPriceYPerX(-760, 25);
+    const expected = (1 + 25 / 10_000) ** -760;
+    expect(Math.abs(price - expected) / expected).toBeLessThan(DLMM_PRICE_RELATIVE_TOLERANCE);
   });
 
   it('rejects zero reserves and non-positive input', () => {
