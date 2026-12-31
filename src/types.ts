@@ -42,6 +42,12 @@ export type PoolState = {
   readonly reserves: PoolReserves;
 };
 
+export type ReserveChange = {
+  readonly kind: 'reserveChange';
+  readonly baseDelta: bigint;
+  readonly quoteDelta: bigint;
+};
+
 export type PoolTickV1 = {
   readonly version: 1;
   readonly tsMs: number;
@@ -50,35 +56,52 @@ export type PoolTickV1 = {
   readonly pool: Address;
   readonly baseMint: Address;
   readonly quoteMint: Address;
-  readonly priceQuotePerBase: number;
+  readonly priceQuotePerBase: number | null;
+  readonly baseReserve: bigint;
+  readonly quoteReserve: bigint;
+  readonly baseDecimals: number;
+  readonly quoteDecimals: number;
   readonly baseReserveUi: number | null;
   readonly quoteReserveUi: number | null;
   readonly stalenessMs: number;
+  readonly reserveChange: ReserveChange | null;
 };
 
 export type PoolTick = PoolTickV1;
 
-export type StaleEvent = {
+export type EventCommon = {
+  readonly version: 1;
+  readonly pool: Address | null;
+  readonly venue: VenueId | null;
+  readonly slot: number | null;
+  readonly tsMs: number;
+};
+
+export type StaleEvent = EventCommon & {
   readonly type: 'stale';
   readonly pool: Address;
+  readonly venue: VenueId;
   readonly stalenessMs: number;
 };
 
-export type GapEvent = {
+export type GapEvent = EventCommon & {
   readonly type: 'gap';
   readonly pool: Address;
+  readonly venue: VenueId;
   readonly fromSlot: bigint;
   readonly toSlot: bigint;
 };
 
-export type ClosedEvent = {
+export type ClosedEvent = EventCommon & {
   readonly type: 'closed';
   readonly pool: Address;
+  readonly venue: VenueId;
   readonly reason: string;
 };
 
-export type MigratedEvent = {
+export type MigratedEvent = EventCommon & {
   readonly type: 'migrated';
+  readonly pool: Address;
   readonly fromPool: Address;
   readonly toPool: Address;
   readonly venue: VenueId;
@@ -89,7 +112,41 @@ export type ProviderSwitchEvent = {
   readonly from: RpcProviderId;
   readonly to: RpcProviderId;
   readonly reason: string;
+  readonly version?: 1;
+  readonly pool?: Address | null;
+  readonly venue?: VenueId | null;
+  readonly slot?: number | null;
+  readonly tsMs?: number;
 };
 
 export type TadpoleEvent =
   StaleEvent | GapEvent | ClosedEvent | MigratedEvent | ProviderSwitchEvent;
+
+export type RecordHeader = {
+  readonly format: 'tadpole-record';
+  readonly version: 1;
+  readonly created: string;
+  readonly tadpoleVersion: string;
+};
+
+export type RecordAccountUpdate = {
+  readonly type: 'accountUpdate';
+  readonly pool: Address;
+  readonly account: Address;
+  readonly owner: Address;
+  readonly slot: number;
+  readonly lamports: string;
+  readonly executable: boolean;
+  readonly data: string;
+};
+
+export type RecordLifecycleEvent = {
+  readonly type: 'closed' | 'migrated';
+  readonly pool: Address;
+  readonly venue: VenueId;
+  readonly slot: number | null;
+  readonly tsMs: number;
+  readonly reason?: string;
+  readonly fromPool?: Address;
+  readonly toPool?: Address;
+};
