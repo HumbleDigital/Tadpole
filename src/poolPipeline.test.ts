@@ -422,4 +422,191 @@ describe('createPoolPipeline', () => {
     hub.close();
     rpc.close();
   });
+
+  it('prices a staggered same-slot update without a gap once the vaults arrive', async () => {
+    const clock = createFakeClock();
+    const network = createFakeNetwork();
+    seedCpmm(network);
+    const config = testConfig({ fallback: false });
+    const rpc = createReadOnlyRpc(config, {
+      clock,
+      createHttpTransport: (url) => network.createHttpTransport(url),
+      createSubscriptionTransport: (url) => network.createSubscriptionTransport(url),
+    });
+    const hub = createSubscriptionHub({
+      rpc,
+      clock,
+      reconnect: config.reconnect,
+      subscriptionLimit: config.subscriptionLimit,
+      pingIntervalMs: 60_000,
+      pingTimeoutMs: 200,
+      slotSilenceMs: 60_000,
+    });
+    const stream = createPoolStream({
+      rpc,
+      hub,
+      registry: createVenueRegistry(),
+      config,
+      clock,
+    });
+    const pipeline = createPoolPipeline({
+      stream,
+      clock,
+      candleIntervals: config.candleIntervals,
+    });
+    const events: PoolPipelineOutput[] = [];
+    pipeline.onEvent((event) => {
+      events.push(event);
+    });
+    await pipeline.watch([POOL]);
+    await waitFor(() => events.some(isTick));
+    const ticksBefore = events.filter(isTick).length;
+    network.setAccount(BASE_VAULT, {
+      owner: TOKEN_PROGRAM_ID,
+      data: vaultEntry(BASE_VAULT, BASE_MINT, 1_000_000n).data,
+    });
+    network.setAccount(QUOTE_VAULT, {
+      owner: TOKEN_PROGRAM_ID,
+      data: vaultEntry(QUOTE_VAULT, QUOTE_MINT, 4_000_000_000n).data,
+    });
+    network.emitAccount(POOL, 15);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(events.filter(isTick)).toHaveLength(ticksBefore);
+    expect(events.some((event) => 'type' in event && event.type === 'gap')).toBe(false);
+    await clock.advance(100);
+    network.emitAccount(BASE_VAULT, 15);
+    network.emitAccount(QUOTE_VAULT, 15);
+    await waitFor(() =>
+      events.some((event) => isTick(event) && event.slot === 15 && event.priceQuotePerBase === 4),
+    );
+    const newTicks = events.filter((event) => isTick(event) && event.slot === 15);
+    expect(newTicks).toHaveLength(1);
+    expect(events.some((event) => 'type' in event && event.type === 'gap')).toBe(false);
+    pipeline.close();
+    hub.close();
+    rpc.close();
+  });
+
+  it('resyncs and emits a gap when a related account is still behind after the settle window', async () => {
+    const clock = createFakeClock();
+    const network = createFakeNetwork();
+    seedCpmm(network);
+    const config = testConfig({ fallback: false });
+    const rpc = createReadOnlyRpc(config, {
+      clock,
+      createHttpTransport: (url) => network.createHttpTransport(url),
+      createSubscriptionTransport: (url) => network.createSubscriptionTransport(url),
+    });
+    const hub = createSubscriptionHub({
+      rpc,
+      clock,
+      reconnect: config.reconnect,
+      subscriptionLimit: config.subscriptionLimit,
+      pingIntervalMs: 60_000,
+      pingTimeoutMs: 200,
+      slotSilenceMs: 60_000,
+    });
+    const stream = createPoolStream({
+      rpc,
+      hub,
+      registry: createVenueRegistry(),
+      config,
+      clock,
+    });
+    const pipeline = createPoolPipeline({
+      stream,
+      clock,
+      candleIntervals: config.candleIntervals,
+    });
+    const events: PoolPipelineOutput[] = [];
+    pipeline.onEvent((event) => {
+      events.push(event);
+    });
+    await pipeline.watch([POOL]);
+    await waitFor(() => events.some(isTick));
+    network.setAccount(BASE_VAULT, {
+      owner: TOKEN_PROGRAM_ID,
+      data: vaultEntry(BASE_VAULT, BASE_MINT, 1_000_000n).data,
+    });
+    network.emitAccount(BASE_VAULT, 18);
+    await new Promise((resolve) => setImmediate(resolve));
+    await clock.advance(config.settleMs - 1);
+    expect(events.some((event) => 'type' in event && event.type === 'gap')).toBe(false);
+    expect(events.some((event) => isTick(event) && event.slot === 18)).toBe(false);
+    await clock.advance(1);
+    await waitFor(() => events.some((event) => 'type' in event && event.type === 'gap'));
+    await waitFor(() =>
+      events.some(
+        (event) =>
+          isTick(event) && event.slot !== null && event.slot >= 18 && event.priceQuotePerBase === 4,
+      ),
+    );
+    const torn = events.filter(
+      (event) =>
+        isTick(event) && event.baseReserve === 1_000_000n && event.quoteReserve !== 4_000_000_000n,
+    );
+    expect(torn).toHaveLength(0);
+    pipeline.close();
+    hub.close();
+    rpc.close();
+  });
+
+  it('emits a consistent live update immediately without waiting for the settle window', async () => {
+    const clock = createFakeClock();
+    const network = createFakeNetwork();
+    seedCpmm(network);
+    const config = testConfig({ fallback: false });
+    const rpc = createReadOnlyRpc(config, {
+      clock,
+      createHttpTransport: (url) => network.createHttpTransport(url),
+      createSubscriptionTransport: (url) => network.createSubscriptionTransport(url),
+    });
+    const hub = createSubscriptionHub({
+      rpc,
+      clock,
+      reconnect: config.reconnect,
+      subscriptionLimit: config.subscriptionLimit,
+      pingIntervalMs: 60_000,
+      pingTimeoutMs: 200,
+      slotSilenceMs: 60_000,
+    });
+    const stream = createPoolStream({
+      rpc,
+      hub,
+      registry: createVenueRegistry(),
+      config,
+      clock,
+    });
+    const pipeline = createPoolPipeline({
+      stream,
+      clock,
+      candleIntervals: config.candleIntervals,
+    });
+    const events: PoolPipelineOutput[] = [];
+    pipeline.onEvent((event) => {
+      events.push(event);
+    });
+    await pipeline.watch([POOL]);
+    await waitFor(() => events.some(isTick));
+    const started = clock.now();
+    network.setAccount(BASE_VAULT, {
+      owner: TOKEN_PROGRAM_ID,
+      data: vaultEntry(BASE_VAULT, BASE_MINT, 1_000_000n).data,
+    });
+    network.setAccount(QUOTE_VAULT, {
+      owner: TOKEN_PROGRAM_ID,
+      data: vaultEntry(QUOTE_VAULT, QUOTE_MINT, 4_000_000_000n).data,
+    });
+    network.emitAccount(POOL, 16);
+    network.emitAccount(BASE_VAULT, 16);
+    network.emitAccount(QUOTE_VAULT, 16);
+    await waitFor(() =>
+      events.some((event) => isTick(event) && event.slot === 16 && event.priceQuotePerBase === 4),
+    );
+    expect(clock.now()).toBe(started);
+    expect(events.some((event) => 'type' in event && event.type === 'gap')).toBe(false);
+    pipeline.close();
+    hub.close();
+    rpc.close();
+  });
 });

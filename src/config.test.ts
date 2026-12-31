@@ -22,6 +22,7 @@ describe('loadTadpoleConfig', () => {
     expect(config.rpc.primaryUrl).toBe(DEFAULT_RPC_URL);
     expect(config.rpc.fallbackUrl).toBeUndefined();
     expect(config.subscriptionLimit).toBe(32);
+    expect(config.settleMs).toBe(400);
     expect(config.outputFormat).toBe('auto');
     expect(config.candleIntervals).toEqual(['1m']);
   });
@@ -106,6 +107,12 @@ describe('loadTadpoleConfig', () => {
     ).toThrow(/http or https/);
     expect(() => loadTadpoleConfig({ ...base, argv: ['--subscription-limit', '0'] })).toThrow(
       /positive integer/,
+    );
+    expect(() => loadTadpoleConfig({ ...base, argv: ['--settle-ms', '-1'] })).toThrow(
+      /non-negative integer/,
+    );
+    expect(() => loadTadpoleConfig({ ...base, env: { TADPOLE_SETTLE_MS: '5001' } })).toThrow(
+      /<= 5000/,
     );
     expect(() => loadTadpoleConfig({ ...base, argv: ['--rpc-url', 'https://x'] })).toThrow(
       /environment variables/,

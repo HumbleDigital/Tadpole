@@ -141,4 +141,24 @@ describe('config validation extras', () => {
       }),
     ).toThrow(/empty entries/);
   });
+
+  it('loads the settle window from CLI, env, and the config file', () => {
+    expect(loadTadpoleConfig({ ...missing, argv: ['--settle-ms', '250'] }).settleMs).toBe(250);
+    expect(loadTadpoleConfig({ ...missing, env: { TADPOLE_SETTLE_MS: '0' } }).settleMs).toBe(0);
+    expect(
+      loadTadpoleConfig({
+        ...missing,
+        argv: ['--config', 'settle.json'],
+        readFile: () => JSON.stringify({ settleMs: 350 }),
+      }).settleMs,
+    ).toBe(350);
+    expect(
+      loadTadpoleConfig({
+        ...missing,
+        argv: ['--settle-ms', '200'],
+        env: { TADPOLE_SETTLE_MS: '300' },
+        readFile: () => JSON.stringify({ settleMs: 350 }),
+      }).settleMs,
+    ).toBe(200);
+  });
 });

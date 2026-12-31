@@ -31,7 +31,7 @@ An `error` event reports a pool-level failure. Read its `reason` and `message` f
 ## Streaming, `stale`, and `gap` events
 
 - **Frequent `stale` events:** An open pool is `stale` when `stalenessMs` is greater than 12000 milliseconds (12 seconds). At 12 seconds or less, an open pool is `fresh`. The event's `stalenessMs` field contains the value that crossed this threshold. The contract defines no setting to change the 12 second threshold.
-- **Frequent `gap` events or reconnects:** Public RPC WebSockets often drop idle or busy connections. Configure a dedicated primary RPC endpoint and an optional fallback endpoint via environment variables. See [docs/public-rpc-limits.md](public-rpc-limits.md).
+- **Frequent `gap` events or reconnects:** Public RPC WebSockets often drop idle or busy connections. Configure a dedicated primary RPC endpoint and an optional fallback endpoint via environment variables. See [docs/public-rpc-limits.md](public-rpc-limits.md). Related accounts for one pool can also arrive as separate notifications for the same slot. Tadpole holds a slot-inconsistent set for `settleMs` (default 400) before treating that as a gap.
 - **Subscription limit reached:** Watching many pools increases the number of subscribed accounts (pool state plus vaults). Raise the limit with `--subscription-limit`, `TADPOLE_SUBSCRIPTION_LIMIT`, or the `subscriptionLimit` config key if your RPC provider allows it. The default is 32 and the maximum is 1024. You can also watch fewer pools in one process.
 
 ## `closed` and `migrated` events

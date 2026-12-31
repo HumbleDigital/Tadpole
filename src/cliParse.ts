@@ -48,6 +48,7 @@ const VALUE_FLAGS = new Set([
   '--candle-interval',
   '--candle-intervals',
   '--subscription-limit',
+  '--settle-ms',
   '--reconnect-max-attempts',
   '--reconnect-initial-delay-ms',
   '--reconnect-max-delay-ms',
