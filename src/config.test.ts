@@ -22,7 +22,7 @@ describe('loadTadpoleConfig', () => {
     expect(config.rpc.primaryUrl).toBe(DEFAULT_RPC_URL);
     expect(config.rpc.fallbackUrl).toBeUndefined();
     expect(config.subscriptionLimit).toBe(32);
-    expect(config.outputFormat).toBe('ndjson');
+    expect(config.outputFormat).toBe('auto');
     expect(config.candleIntervals).toEqual(['1m']);
   });
 
