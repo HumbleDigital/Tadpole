@@ -3,6 +3,7 @@
 
 import { address } from '@solana/kit';
 import { describe, expect, it } from 'vitest';
+import { formatPipelineOutput } from './cliFormat.js';
 import { createPoolStream, type PoolStreamEvent } from './poolStream.js';
 import { createReadOnlyRpc } from './rpc/client.js';
 import { createFakeClock, createFakeNetwork, testConfig } from './streamTestkit.js';
@@ -382,5 +383,55 @@ describe('createPoolStream', () => {
     ctx.rpc.close();
     expect(ctx.hub.pendingTimerCount()).toBe(0);
     expect(ctx.clock.pendingTimerCount()).toBe(0);
+  });
+
+  it('emits stdout-shaped closed and providerSwitch events', async () => {
+    const closedCtx = setup();
+    seedCpmm(closedCtx.network, POOL_B, BASE_VAULT_B, QUOTE_VAULT_B);
+    closedCtx.network.accounts.delete(POOL_B);
+    await closedCtx.stream.watch([POOL_B]);
+    await waitFor(() => closedCtx.events.some((event) => event.type === 'closed'));
+    const closed = closedCtx.events.find((event) => event.type === 'closed');
+    closedCtx.stream.close();
+    closedCtx.hub.close();
+    closedCtx.rpc.close();
+
+    const switchCtx = setup({ failoverAfter: 2, fallback: true });
+    seedCpmm(switchCtx.network);
+    switchCtx.network.failPrimaryHttp = true;
+    await expect(switchCtx.rpc.getAccountInfo(POOL)).resolves.toBeTruthy();
+    await switchCtx.stream.watch([POOL]);
+    await waitFor(() => switchCtx.events.some((event) => event.type === 'providerSwitch'));
+    const switched = switchCtx.events.find((event) => event.type === 'providerSwitch');
+    switchCtx.stream.close();
+    switchCtx.hub.close();
+    switchCtx.rpc.close();
+
+    expect(closed).toEqual({
+      type: 'closed',
+      version: 1,
+      pool: POOL_B,
+      venue: null,
+      slot: null,
+      tsMs: 1000,
+      reason: 'pool account is missing',
+    });
+    expect(switched).toEqual({
+      type: 'providerSwitch',
+      version: 1,
+      pool: null,
+      venue: null,
+      slot: null,
+      tsMs: 1000,
+      from: 'primary',
+      to: 'fallback',
+      reason: 'primary down',
+    });
+    expect(formatPipelineOutput(closed!, 'ndjson').trim()).toBe(
+      '{"type":"closed","version":1,"pool":"4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi","venue":null,"slot":null,"tsMs":1000,"reason":"pool account is missing"}',
+    );
+    expect(formatPipelineOutput(switched!, 'ndjson').trim()).toBe(
+      '{"type":"providerSwitch","version":1,"pool":null,"venue":null,"slot":null,"tsMs":1000,"from":"primary","to":"fallback","reason":"primary down"}',
+    );
   });
 });

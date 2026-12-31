@@ -6,7 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-
 Tadpole 2.0.0 is a breaking rewrite from the 1.x JavaScript proof of concept (`poolscanner-poc` 1.2.0) to a strict TypeScript ESM CLI and library on Node.js 24 or later.
 
 ### Added

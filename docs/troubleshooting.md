@@ -21,12 +21,12 @@ Tadpole validates all inputs at startup and exits before opening any network con
 
 An `error` event reports a pool-level failure. Read its `reason` and `message` fields.
 
-| Reason | Meaning |
-| --- | --- |
+| Reason                | Meaning                                                                                                                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `decimalsUnavailable` | Tadpole could not read the base or quote mint decimals from chain. Tadpole reads SPL Token and Token-2022 mint accounts. This pool emits no ticks, and other pools continue. `tadpole decode` and `tadpole inspect` fail with exit code `4` if they cannot resolve decimals. |
-| `decodeFailed` | Tadpole could not decode the pool or a related account. |
-| `unsupportedVenue` | The pool owner is not a supported venue. See [venues and pricing](venues-and-pricing.md) for supported venues. |
-| `accountClosed` | The pool account or a required related account is closed. |
+| `decodeFailed`        | Tadpole could not decode the pool or a related account.                                                                                                                                                                                                                      |
+| `unsupportedVenue`    | The pool owner is not a supported venue. See [venues and pricing](venues-and-pricing.md) for supported venues.                                                                                                                                                               |
+| `accountClosed`       | The pool account or a required related account is closed.                                                                                                                                                                                                                    |
 
 ## Streaming, `stale`, and `gap` events
 

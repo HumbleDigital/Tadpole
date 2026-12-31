@@ -15,37 +15,37 @@ Tadpole 2.0 is a breaking rewrite from the 1.x JavaScript proof of concept (`poo
 
 ## Command mapping
 
-| 1.x command | 2.0 command |
-| --- | --- |
-| `npm run app -- <TOKEN_MINT>` / `node app.js <TOKEN_MINT>` | `tadpole discover <mint>` then `tadpole snapshot <pool>` or `tadpole watch <pool...>` |
-| `npm run inspect -- <ACCOUNT_PUBKEY>` / `node inspectAccount.js <ACCOUNT_PUBKEY>` | `tadpole inspect <account>` |
-| `npm run decode:pool -- <POOL_STATE_PUBKEY> <MARKET>` / `node tools/decodePool.js ...` | `tadpole decode <pool>` |
-| `npm run price:pool -- <POOL_STATE_PUBKEY> <TOKEN_MINT> <MARKET>` / `node tools/priceFromPool.js ...` | `tadpole snapshot <pool>` |
-| Interactive snapshot path inside `app.js` | `tadpole snapshot <pool>` |
-| Interactive live path inside `app.js` | `tadpole watch <pool...>` |
+| 1.x command                                                                                           | 2.0 command                                                                           |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run app -- <TOKEN_MINT>` / `node app.js <TOKEN_MINT>`                                            | `tadpole discover <mint>` then `tadpole snapshot <pool>` or `tadpole watch <pool...>` |
+| `npm run inspect -- <ACCOUNT_PUBKEY>` / `node inspectAccount.js <ACCOUNT_PUBKEY>`                     | `tadpole inspect <account>`                                                           |
+| `npm run decode:pool -- <POOL_STATE_PUBKEY> <MARKET>` / `node tools/decodePool.js ...`                | `tadpole decode <pool>`                                                               |
+| `npm run price:pool -- <POOL_STATE_PUBKEY> <TOKEN_MINT> <MARKET>` / `node tools/priceFromPool.js ...` | `tadpole snapshot <pool>`                                                             |
+| Interactive snapshot path inside `app.js`                                                             | `tadpole snapshot <pool>`                                                             |
+| Interactive live path inside `app.js`                                                                 | `tadpole watch <pool...>`                                                             |
 
 ## Environment variables and configuration
 
 1.x loaded `.env` through `dotenvx` wrappers in `package.json`. 2.0 uses a typed configuration loader (`src/config.ts`) with precedence: CLI flags, environment variables, optional JSON config file, then defaults.
 
-| 1.x variable | 2.0 equivalent | Notes |
-| --- | --- | --- |
-| `RPC_URL` | `TADPOLE_RPC_URL`, then `RPC_URL`. Optional fallback: `TADPOLE_RPC_FALLBACK_URL`. | Optional in 2.0. Defaults to `https://api.mainnet-beta.solana.com`. |
-| `SOLANATRACKER_DATA_API_KEY` | `SOLANATRACKER_DATA_API_KEY` | Required only for `tadpole discover <mint>`. |
-| `VAULT_ENCODING` | Removed | Vault decoding no longer uses this switch. |
-| `MIN_QUOTE_SOL` | Removed | Used only by the removed 1.x `THIN_OR_STALE` state machine. |
-| `NODE_ENV` | `TADPOLE_LOG_LEVEL` or `--log-level` | Diagnostic logs write to stderr. |
+| 1.x variable                 | 2.0 equivalent                                                                    | Notes                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `RPC_URL`                    | `TADPOLE_RPC_URL`, then `RPC_URL`. Optional fallback: `TADPOLE_RPC_FALLBACK_URL`. | Optional in 2.0. Defaults to `https://api.mainnet-beta.solana.com`. |
+| `SOLANATRACKER_DATA_API_KEY` | `SOLANATRACKER_DATA_API_KEY`                                                      | Required only for `tadpole discover <mint>`.                        |
+| `VAULT_ENCODING`             | Removed                                                                           | Vault decoding no longer uses this switch.                          |
+| `MIN_QUOTE_SOL`              | Removed                                                                           | Used only by the removed 1.x `THIN_OR_STALE` state machine.         |
+| `NODE_ENV`                   | `TADPOLE_LOG_LEVEL` or `--log-level`                                              | Diagnostic logs write to stderr.                                    |
 
 ## Logging, output, and encoding
 
 Tadpole 2.0 removes `logs/app.log`, `logs/poolTicks.log`, and `VAULT_ENCODING`.
 
-| Area | 1.x behavior | 2.0 behavior |
-| --- | --- | --- |
-| Logs | Wrote diagnostic logs to `logs/app.log`. | `logs/app.log` is removed. Tadpole always writes logs to stderr. |
-| Tick output | Wrote every printed price line to `logs/poolTicks.log`. | `logs/poolTicks.log` is removed. With the default `auto` output format, Tadpole writes text when stdout is a terminal and NDJSON otherwise. An explicit `ndjson` or `text` format applies regardless of terminal detection. |
-| Recording | Wrote logs and ticks to files automatically. | Recording is opt-in with `tadpole watch <pool...> --record <file>`. Replay a recording with `tadpole watch --replay <file>`. The recording is an NDJSON file with a [header followed by raw events](output-schema.md#recording-and-replay-format). |
-| Vault encoding | `VAULT_ENCODING=raw` (default) subscribed with base64 and decoded SPL token accounts locally. `VAULT_ENCODING=parsed` subscribed with `jsonParsed` and read the parsed token amount. | `VAULT_ENCODING` is removed. Vault decoding no longer uses this switch. |
+| Area           | 1.x behavior                                                                                                                                                                         | 2.0 behavior                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Logs           | Wrote diagnostic logs to `logs/app.log`.                                                                                                                                             | `logs/app.log` is removed. Tadpole always writes logs to stderr.                                                                                                                                                                                   |
+| Tick output    | Wrote every printed price line to `logs/poolTicks.log`.                                                                                                                              | `logs/poolTicks.log` is removed. With the default `auto` output format, Tadpole writes text when stdout is a terminal and NDJSON otherwise. An explicit `ndjson` or `text` format applies regardless of terminal detection.                        |
+| Recording      | Wrote logs and ticks to files automatically.                                                                                                                                         | Recording is opt-in with `tadpole watch <pool...> --record <file>`. Replay a recording with `tadpole watch --replay <file>`. The recording is an NDJSON file with a [header followed by raw events](output-schema.md#recording-and-replay-format). |
+| Vault encoding | `VAULT_ENCODING=raw` (default) subscribed with base64 and decoded SPL token accounts locally. `VAULT_ENCODING=parsed` subscribed with `jsonParsed` and read the parsed token amount. | `VAULT_ENCODING` is removed. Vault decoding no longer uses this switch.                                                                                                                                                                            |
 
 To save stdout and stderr to separate files, redirect them in your shell. With the default `auto` output format, redirecting stdout produces NDJSON. With an explicit `text` format, the redirected file contains text:
 
@@ -59,17 +59,17 @@ tadpole watch <pool> > ticks.ndjson 2> tadpole.log
 
 2.0 writes `PoolTick` schema version `1`. See [docs/output-schema.md](output-schema.md) for every field.
 
-| 1.x field | 2.0 field |
-| --- | --- |
-| `tsMs`, `slot` | `tsMs`, `slot` |
-| `market` | `venue` |
-| `poolId`, `baseMint`, `quoteMint` | `pool`, `baseMint`, `quoteMint` |
-| `priceQuotePerBase` | `priceQuotePerBase` |
-| `baseReserveUi`, `quoteReserveUi` | Required `baseReserveUi`, `quoteReserveUi`. Raw integer amounts are in `baseReserve` and `quoteReserve`. |
-| `reserveSource` | No corresponding field in `PoolTick` version `1`. |
-| `stalenessMs` | `stalenessMs` |
-| Rolling `metrics` | `quoteReserveChangeNet` and `quoteReserveChangeAbs` report net and absolute quote-reserve changes over the 60 second window in `quoteReserveChangeWindowMs`. Both are `null` until Tadpole has observed the pool for the full window. `reserveChange` contains the change in base and quote reserves since the previous tick, or `null` on the first tick. |
-| `state` | `health`, with one of `fresh`, `stale`, or `closed`. The 1.x trend labels are removed. Tadpole also emits separate `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, and `providerSwitch` events. |
+| 1.x field                         | 2.0 field                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tsMs`, `slot`                    | `tsMs`, `slot`                                                                                                                                                                                                                                                                                                                                             |
+| `market`                          | `venue`                                                                                                                                                                                                                                                                                                                                                    |
+| `poolId`, `baseMint`, `quoteMint` | `pool`, `baseMint`, `quoteMint`                                                                                                                                                                                                                                                                                                                            |
+| `priceQuotePerBase`               | `priceQuotePerBase`                                                                                                                                                                                                                                                                                                                                        |
+| `baseReserveUi`, `quoteReserveUi` | Required `baseReserveUi`, `quoteReserveUi`. Raw integer amounts are in `baseReserve` and `quoteReserve`.                                                                                                                                                                                                                                                   |
+| `reserveSource`                   | No corresponding field in `PoolTick` version `1`.                                                                                                                                                                                                                                                                                                          |
+| `stalenessMs`                     | `stalenessMs`                                                                                                                                                                                                                                                                                                                                              |
+| Rolling `metrics`                 | `quoteReserveChangeNet` and `quoteReserveChangeAbs` report net and absolute quote-reserve changes over the 60 second window in `quoteReserveChangeWindowMs`. Both are `null` until Tadpole has observed the pool for the full window. `reserveChange` contains the change in base and quote reserves since the previous tick, or `null` on the first tick. |
+| `state`                           | `health`, with one of `fresh`, `stale`, or `closed`. The 1.x trend labels are removed. Tadpole also emits separate `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, and `providerSwitch` events.                                                                                                                                                   |
 
 2.0 also adds `version`, `baseDecimals`, `quoteDecimals`, and `priceImpactCp`, the constant-product price-impact estimate. Candles are separate `candle` events. Set candle intervals with `--candle-interval` or `--candle-intervals`. Candles are built from pool state, not trades, and carry no traded volume.
 

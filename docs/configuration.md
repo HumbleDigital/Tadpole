@@ -17,11 +17,11 @@ Core commands default to Solana's public mainnet RPC endpoint, `https://api.main
 
 Custom primary and fallback RPC URLs and any API keys must come from environment variables only. CLI flags and the JSON config file reject those values.
 
-| Setting | Environment variable | Default | Notes |
-| --- | --- | --- | --- |
-| Primary RPC URL | `TADPOLE_RPC_URL`, then `RPC_URL` | `https://api.mainnet-beta.solana.com` | Tadpole uses `RPC_URL` when `TADPOLE_RPC_URL` is not set. |
-| Fallback RPC URL | `TADPOLE_RPC_FALLBACK_URL` | Unset | Optional secondary provider for failover. |
-| Discovery API key | `SOLANATRACKER_DATA_API_KEY` | Unset | Optional. Used only by `tadpole discover <mint>`. Core commands never load the SolanaTracker client. See [discover](cli.md#discover). |
+| Setting           | Environment variable              | Default                               | Notes                                                                                                                                 |
+| ----------------- | --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary RPC URL   | `TADPOLE_RPC_URL`, then `RPC_URL` | `https://api.mainnet-beta.solana.com` | Tadpole uses `RPC_URL` when `TADPOLE_RPC_URL` is not set.                                                                             |
+| Fallback RPC URL  | `TADPOLE_RPC_FALLBACK_URL`        | Unset                                 | Optional secondary provider for failover.                                                                                             |
+| Discovery API key | `SOLANATRACKER_DATA_API_KEY`      | Unset                                 | Optional. Used only by `tadpole discover <mint>`. Core commands never load the SolanaTracker client. See [discover](cli.md#discover). |
 
 ### Credential redaction
 
@@ -31,26 +31,25 @@ Some RPC providers embed API keys in the query string or path of the endpoint UR
 
 The table below lists every configuration setting. Reconnect config file keys are written in dotted form, such as `reconnect.maxAttempts`.
 
-| Setting | Environment variable | Flag | Config file key | Default |
-| --- | --- | --- | --- | --- |
-| Primary RPC URL | `TADPOLE_RPC_URL`, then `RPC_URL` | none | none | `https://api.mainnet-beta.solana.com` |
-| Fallback RPC URL | `TADPOLE_RPC_FALLBACK_URL` | none | none | unset |
-| SolanaTracker API key | `SOLANATRACKER_DATA_API_KEY` | none | none | unset |
-| Config file path | `TADPOLE_CONFIG` | `--config` | none | `tadpole.config.json` when the file exists |
-| Pools | `TADPOLE_POOLS` | `--pool`, `--pools` | `pools` | empty list |
-| Base mint | `TADPOLE_BASE_MINT` | `--base-mint` | `baseMint` | unset |
-| Quote mint | `TADPOLE_QUOTE_MINT` | `--quote-mint` | `quoteMint` | unset |
-| Commitment | `TADPOLE_COMMITMENT` | `--commitment` | `commitment` | `confirmed` |
-| Candle intervals | `TADPOLE_CANDLE_INTERVALS` | `--candle-interval`, `--candle-intervals` | `candleIntervals` | `1m` |
-| Subscription limit | `TADPOLE_SUBSCRIPTION_LIMIT` | `--subscription-limit` | `subscriptionLimit` | `32` |
-| Reconnect max attempts | `TADPOLE_RECONNECT_MAX_ATTEMPTS` | `--reconnect-max-attempts` | `reconnect.maxAttempts` | `5` |
-| Reconnect initial delay | `TADPOLE_RECONNECT_INITIAL_DELAY_MS` | `--reconnect-initial-delay-ms` | `reconnect.initialDelayMs` | `250` |
-| Reconnect max delay | `TADPOLE_RECONNECT_MAX_DELAY_MS` | `--reconnect-max-delay-ms` | `reconnect.maxDelayMs` | `8000` |
-| Reconnect jitter ratio | `TADPOLE_RECONNECT_JITTER_RATIO` | `--reconnect-jitter-ratio` | `reconnect.jitterRatio` | `0.2` |
-| Failover threshold | `TADPOLE_RECONNECT_FAILOVER_AFTER` | `--reconnect-failover-after` | `reconnect.failoverAfter` | `3` |
-| Log level | `TADPOLE_LOG_LEVEL` | `--log-level` | `logLevel` | `info` |
-| Output format | `TADPOLE_OUTPUT_FORMAT` | `--json`, `--format`, `--output-format` | `outputFormat` | `auto` |
-
+| Setting                 | Environment variable                 | Flag                                      | Config file key            | Default                                    |
+| ----------------------- | ------------------------------------ | ----------------------------------------- | -------------------------- | ------------------------------------------ |
+| Primary RPC URL         | `TADPOLE_RPC_URL`, then `RPC_URL`    | none                                      | none                       | `https://api.mainnet-beta.solana.com`      |
+| Fallback RPC URL        | `TADPOLE_RPC_FALLBACK_URL`           | none                                      | none                       | unset                                      |
+| SolanaTracker API key   | `SOLANATRACKER_DATA_API_KEY`         | none                                      | none                       | unset                                      |
+| Config file path        | `TADPOLE_CONFIG`                     | `--config`                                | none                       | `tadpole.config.json` when the file exists |
+| Pools                   | `TADPOLE_POOLS`                      | `--pool`, `--pools`                       | `pools`                    | empty list                                 |
+| Base mint               | `TADPOLE_BASE_MINT`                  | `--base-mint`                             | `baseMint`                 | unset                                      |
+| Quote mint              | `TADPOLE_QUOTE_MINT`                 | `--quote-mint`                            | `quoteMint`                | unset                                      |
+| Commitment              | `TADPOLE_COMMITMENT`                 | `--commitment`                            | `commitment`               | `confirmed`                                |
+| Candle intervals        | `TADPOLE_CANDLE_INTERVALS`           | `--candle-interval`, `--candle-intervals` | `candleIntervals`          | `1m`                                       |
+| Subscription limit      | `TADPOLE_SUBSCRIPTION_LIMIT`         | `--subscription-limit`                    | `subscriptionLimit`        | `32`                                       |
+| Reconnect max attempts  | `TADPOLE_RECONNECT_MAX_ATTEMPTS`     | `--reconnect-max-attempts`                | `reconnect.maxAttempts`    | `5`                                        |
+| Reconnect initial delay | `TADPOLE_RECONNECT_INITIAL_DELAY_MS` | `--reconnect-initial-delay-ms`            | `reconnect.initialDelayMs` | `250`                                      |
+| Reconnect max delay     | `TADPOLE_RECONNECT_MAX_DELAY_MS`     | `--reconnect-max-delay-ms`                | `reconnect.maxDelayMs`     | `8000`                                     |
+| Reconnect jitter ratio  | `TADPOLE_RECONNECT_JITTER_RATIO`     | `--reconnect-jitter-ratio`                | `reconnect.jitterRatio`    | `0.2`                                      |
+| Failover threshold      | `TADPOLE_RECONNECT_FAILOVER_AFTER`   | `--reconnect-failover-after`              | `reconnect.failoverAfter`  | `3`                                        |
+| Log level               | `TADPOLE_LOG_LEVEL`                  | `--log-level`                             | `logLevel`                 | `info`                                     |
+| Output format           | `TADPOLE_OUTPUT_FORMAT`              | `--json`, `--format`, `--output-format`   | `outputFormat`             | `auto`                                     |
 
 Only `tadpole discover <mint>` reads `SOLANATRACKER_DATA_API_KEY`. `src/config.ts` reads all other environment variables in this table.
 

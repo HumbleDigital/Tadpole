@@ -17,12 +17,12 @@ The `tadpole` command runs read-only pool snapshots, multi-pool WebSocket stream
 
 These codes apply to every command.
 
-| Code | Meaning |
-| --- | --- |
-| `0` | Success |
-| `2` | Usage error |
-| `3` | RPC failure |
-| `4` | Decode failure |
+| Code | Meaning        |
+| ---- | -------------- |
+| `0`  | Success        |
+| `2`  | Usage error    |
+| `3`  | RPC failure    |
+| `4`  | Decode failure |
 
 ## Commands
 
@@ -149,7 +149,21 @@ priceQuotePerBase: 59.28621715221509
 NDJSON output from `node dist/cli.js decode 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
 
 ```json
-{"version":1,"venue":"raydium-amm-v4","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","owner":"675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8","slot":488294398,"baseMint":"So11111111111111111111111111111111111111112","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","baseReserve":"78092475566225","quoteReserve":"4629809461873","baseDecimals":9,"quoteDecimals":6,"priceQuotePerBase":59.286242730860394,"complete":false}
+{
+  "version": 1,
+  "venue": "raydium-amm-v4",
+  "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+  "owner": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+  "slot": 488294398,
+  "baseMint": "So11111111111111111111111111111111111111112",
+  "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "baseReserve": "78092475566225",
+  "quoteReserve": "4629809461873",
+  "baseDecimals": 9,
+  "quoteDecimals": 6,
+  "priceQuotePerBase": 59.286242730860394,
+  "complete": false
+}
 ```
 
 ### `tadpole inspect [<account>]`
@@ -186,18 +200,41 @@ priceQuotePerBase: 59.286242730860394
 NDJSON output from `node dist/cli.js inspect 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2 --json`:
 
 ```json
-{"version":1,"account":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","owner":"675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8","slot":488294402,"lamports":"5531778695","executable":false,"dataLength":752,"decode":{"version":1,"venue":"raydium-amm-v4","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","owner":"675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8","slot":488294402,"baseMint":"So11111111111111111111111111111111111111112","quoteMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","baseReserve":"78092475566225","quoteReserve":"4629809461873","baseDecimals":9,"quoteDecimals":6,"priceQuotePerBase":59.286242730860394,"complete":false}}
+{
+  "version": 1,
+  "account": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+  "owner": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+  "slot": 488294402,
+  "lamports": "5531778695",
+  "executable": false,
+  "dataLength": 752,
+  "decode": {
+    "version": 1,
+    "venue": "raydium-amm-v4",
+    "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+    "owner": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+    "slot": 488294402,
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseReserve": "78092475566225",
+    "quoteReserve": "4629809461873",
+    "baseDecimals": 9,
+    "quoteDecimals": 6,
+    "priceQuotePerBase": 59.286242730860394,
+    "complete": false
+  }
+}
 ```
 
 #### Shared flags for decode and inspect
 
-| Flag | Purpose |
-| --- | --- |
-| `--json` | Forces NDJSON on stdout. |
-| `--format <auto\|ndjson\|text>`, `--output-format <auto\|ndjson\|text>` | Sets the output format. |
-| `--base-mint <mint>` | Sets the base mint used for orientation. |
-| `--quote-mint <mint>` | Sets the quote mint used for orientation. |
-| `--config <path>` | Selects the JSON config file. |
+| Flag                                                                    | Purpose                                   |
+| ----------------------------------------------------------------------- | ----------------------------------------- |
+| `--json`                                                                | Forces NDJSON on stdout.                  |
+| `--format <auto\|ndjson\|text>`, `--output-format <auto\|ndjson\|text>` | Sets the output format.                   |
+| `--base-mint <mint>`                                                    | Sets the base mint used for orientation.  |
+| `--quote-mint <mint>`                                                   | Sets the quote mint used for orientation. |
+| `--config <path>`                                                       | Selects the JSON config file.             |
 
 Pump.fun bonding curve accounts do not store the base mint. To run `decode` or `inspect` on one of those accounts, pass `--base-mint` or `--quote-mint`. Use the same flags for other venues whose pool account omits a mint.
 

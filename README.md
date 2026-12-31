@@ -80,6 +80,7 @@ node dist/cli.js watch <pool1> <pool2> --json
 - **Optional pool discovery.** Lists pools for a token mint with `tadpole discover <mint>` when you supply your own SolanaTracker API key. Core commands never load that client or require a key.
 
   Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is David Carolan's referral link.
+
 - **CLI and TypeScript library.** Run `node dist/cli.js` from the terminal or import the strict TypeScript ESM library from `@humbledigital/tadpole` (`dist/index.js`, with subpath exports in `package.json`).
 
 ## Documentation

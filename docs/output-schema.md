@@ -6,36 +6,36 @@ With the default `auto` output format, Tadpole writes text when stdout is a term
 
 `tadpole watch` and `tadpole snapshot` emit `PoolTick` schema version `1`. JSON writes `bigint` values as integer strings. Tadpole emits a tick only when both mint decimals are known. UI reserves are required numbers. If Tadpole cannot read the mint decimals, it emits an [`error` event](#error) for that pool and no ticks. The fields below are listed in the order defined by `PoolTickV1`.
 
-| Field | Type | Unit | Nullability | Notes |
-| --- | --- | --- | --- | --- |
-| `version` | `1` | schema version | required | Always `1` for this contract. |
-| `tsMs` | number | milliseconds since Unix epoch | required | Observation time. |
-| `slot` | number or `null` | slot | nullable | `null` when the source has no slot. |
-| `venue` | venue id | identifier | required | Registry venue id. |
-| `pool` | address | account | required | Pool account. |
-| `baseMint` | address | account | required | Base mint after orientation. |
-| `quoteMint` | address | account | required | Quote mint after orientation. |
-| `priceQuotePerBase` | number or `null` | quote units per base unit | nullable | Spot price. `null` when the pool cannot be priced. |
-| `baseReserve` | bigint, JSON integer string | raw base units | required | Integer token amount before decimal scaling. |
-| `quoteReserve` | bigint, JSON integer string | raw quote units | required | Integer token amount before decimal scaling. |
-| `baseDecimals` | number | decimal places | required | Base mint decimals from the mint account. |
-| `quoteDecimals` | number | decimal places | required | Quote mint decimals from the mint account. |
-| `baseReserveUi` | number | base UI units | required | `baseReserve / 10^baseDecimals`. |
-| `quoteReserveUi` | number | quote UI units | required | `quoteReserve / 10^quoteDecimals`. |
-| `stalenessMs` | number | milliseconds | required | Freshness. Age of the observation at emit time. |
-| `health` | string | label | required | `"fresh"`, `"stale"`, or `"closed"`. See health rules below. |
-| `reserveChange` | object or `null` | raw units | nullable | Reserve change since the previous tick. `null` on the first tick. |
-| `quoteReserveChangeWindowMs` | number | milliseconds | required | Stated rolling window. Always `60000`. |
-| `quoteReserveChangeNet` | number or `null` | quote UI units | nullable | Signed quote-reserve change over the window. Labeled as reserve change. `null` until filled. |
-| `quoteReserveChangeAbs` | number or `null` | quote UI units | nullable | Absolute quote-reserve change over the window. Labeled as reserve change. `null` until filled. |
-| `priceImpactCp` | number or `null` | fraction | nullable | Constant-product price-impact estimate. `null` for non-CP venues. See rules below. |
+| Field                        | Type                        | Unit                          | Nullability | Notes                                                                                          |
+| ---------------------------- | --------------------------- | ----------------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| `version`                    | `1`                         | schema version                | required    | Always `1` for this contract.                                                                  |
+| `tsMs`                       | number                      | milliseconds since Unix epoch | required    | Observation time.                                                                              |
+| `slot`                       | number or `null`            | slot                          | nullable    | `null` when the source has no slot.                                                            |
+| `venue`                      | venue id                    | identifier                    | required    | Registry venue id.                                                                             |
+| `pool`                       | address                     | account                       | required    | Pool account.                                                                                  |
+| `baseMint`                   | address                     | account                       | required    | Base mint after orientation.                                                                   |
+| `quoteMint`                  | address                     | account                       | required    | Quote mint after orientation.                                                                  |
+| `priceQuotePerBase`          | number or `null`            | quote units per base unit     | nullable    | Spot price. `null` when the pool cannot be priced.                                             |
+| `baseReserve`                | bigint, JSON integer string | raw base units                | required    | Integer token amount before decimal scaling.                                                   |
+| `quoteReserve`               | bigint, JSON integer string | raw quote units               | required    | Integer token amount before decimal scaling.                                                   |
+| `baseDecimals`               | number                      | decimal places                | required    | Base mint decimals from the mint account.                                                      |
+| `quoteDecimals`              | number                      | decimal places                | required    | Quote mint decimals from the mint account.                                                     |
+| `baseReserveUi`              | number                      | base UI units                 | required    | `baseReserve / 10^baseDecimals`.                                                               |
+| `quoteReserveUi`             | number                      | quote UI units                | required    | `quoteReserve / 10^quoteDecimals`.                                                             |
+| `stalenessMs`                | number                      | milliseconds                  | required    | Freshness. Age of the observation at emit time.                                                |
+| `health`                     | string                      | label                         | required    | `"fresh"`, `"stale"`, or `"closed"`. See health rules below.                                   |
+| `reserveChange`              | object or `null`            | raw units                     | nullable    | Reserve change since the previous tick. `null` on the first tick.                              |
+| `quoteReserveChangeWindowMs` | number                      | milliseconds                  | required    | Stated rolling window. Always `60000`.                                                         |
+| `quoteReserveChangeNet`      | number or `null`            | quote UI units                | nullable    | Signed quote-reserve change over the window. Labeled as reserve change. `null` until filled.   |
+| `quoteReserveChangeAbs`      | number or `null`            | quote UI units                | nullable    | Absolute quote-reserve change over the window. Labeled as reserve change. `null` until filled. |
+| `priceImpactCp`              | number or `null`            | fraction                      | nullable    | Constant-product price-impact estimate. `null` for non-CP venues. See rules below.             |
 
 ### `reserveChange`
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
-| `kind` | `'reserveChange'` | label | Identifies a reserve change. |
-| `baseDelta` | bigint, JSON integer string | raw base units | Signed change in the base reserve. |
+| Field        | Type                        | Unit            | Notes                               |
+| ------------ | --------------------------- | --------------- | ----------------------------------- |
+| `kind`       | `'reserveChange'`           | label           | Identifies a reserve change.        |
+| `baseDelta`  | bigint, JSON integer string | raw base units  | Signed change in the base reserve.  |
 | `quoteDelta` | bigint, JSON integer string | raw quote units | Signed change in the quote reserve. |
 
 Each `reserveChange` field is required when `reserveChange` is not `null`.
@@ -67,7 +67,29 @@ The estimate uses the constant-product formula with no fee: `(spotPrice - execut
 Captured from `node dist/cli.js demo --json`:
 
 ```json
-{"version":1,"tsMs":1700000000000,"slot":10,"venue":"raydium-cpmm","pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","baseMint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","quoteMint":"So11111111111111111111111111111111111111112","priceQuotePerBase":2,"baseReserve":"2000000","quoteReserve":"4000000000","baseDecimals":6,"quoteDecimals":9,"baseReserveUi":2,"quoteReserveUi":4,"stalenessMs":0,"health":"fresh","reserveChange":null,"quoteReserveChangeWindowMs":60000,"quoteReserveChangeNet":null,"quoteReserveChangeAbs":null,"priceImpactCp":0.009901000000000049}
+{
+  "version": 1,
+  "tsMs": 1700000000000,
+  "slot": 10,
+  "venue": "raydium-cpmm",
+  "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+  "baseMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "quoteMint": "So11111111111111111111111111111111111111112",
+  "priceQuotePerBase": 2,
+  "baseReserve": "2000000",
+  "quoteReserve": "4000000000",
+  "baseDecimals": 6,
+  "quoteDecimals": 9,
+  "baseReserveUi": 2,
+  "quoteReserveUi": 4,
+  "stalenessMs": 0,
+  "health": "fresh",
+  "reserveChange": null,
+  "quoteReserveChangeWindowMs": 60000,
+  "quoteReserveChangeNet": null,
+  "quoteReserveChangeAbs": null,
+  "priceImpactCp": 0.009901000000000049
+}
 ```
 
 ## Lifecycle and health events
@@ -76,14 +98,14 @@ Tadpole emits event objects on stdout alongside `PoolTick` lines. The `type` fie
 
 ### Common event fields
 
-| Field | Type | Unit | Nullability | Notes |
-| --- | --- | --- | --- | --- |
-| `version` | `1` | schema version | required | Always `1` for this contract. |
-| `type` | string | discriminator | required | `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, or `providerSwitch`. |
-| `pool` | address or `null` | account | nullable | `null` on a process-wide provider switch. |
-| `venue` | venue id or `null` | identifier | nullable | `null` on a process-wide provider switch, and when the venue is unknown. |
-| `slot` | number or `null` | slot | nullable | `null` when the source has no slot. |
-| `tsMs` | number | milliseconds since Unix epoch | required | Event time. |
+| Field     | Type               | Unit                          | Nullability | Notes                                                                         |
+| --------- | ------------------ | ----------------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `version` | `1`                | schema version                | required    | Always `1` for this contract.                                                 |
+| `type`    | string             | discriminator                 | required    | `stale`, `gap`, `closed`, `migrated`, `candle`, `error`, or `providerSwitch`. |
+| `pool`    | address or `null`  | account                       | nullable    | `null` on a process-wide provider switch.                                     |
+| `venue`   | venue id or `null` | identifier                    | nullable    | `null` on a process-wide provider switch, and when the venue is unknown.      |
+| `slot`    | number or `null`   | slot                          | nullable    | `null` when the source has no slot.                                           |
+| `tsMs`    | number             | milliseconds since Unix epoch | required    | Event time.                                                                   |
 
 For `stale`, `gap`, `migrated`, and `candle`, `pool` and `venue` are required and cannot be `null`. `pool` is also required on `closed`.
 
@@ -91,27 +113,27 @@ For `stale`, `gap`, `migrated`, and `candle`, `pool` and `venue` are required an
 
 A stale event reports that a pool's freshness value crossed the stale threshold of 12000 milliseconds (12 seconds), including when the pool is silent and no new account update arrives. It includes the common fields and:
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
+| Field         | Type   | Unit         | Notes                                        |
+| ------------- | ------ | ------------ | -------------------------------------------- |
 | `stalenessMs` | number | milliseconds | Freshness value that crossed the stale gate. |
 
 ### `gap`
 
 A gap event reports the slots before and after an interruption. It includes the common fields and:
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
+| Field      | Type                        | Unit | Notes                              |
+| ---------- | --------------------------- | ---- | ---------------------------------- |
 | `fromSlot` | bigint, JSON integer string | slot | Last slot observed before the gap. |
-| `toSlot` | bigint, JSON integer string | slot | First slot observed after the gap. |
+| `toSlot`   | bigint, JSON integer string | slot | First slot observed after the gap. |
 
 ### `closed`
 
 A closed event reports that a pool closed. Tadpole emits no further prices for that pool. The event includes the common fields and:
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
-| `venue` | venue id or `null` | identifier | Venue id, or `null` when the venue is unknown. |
-| `reason` | string | text | Why the pool closed. |
+| Field    | Type               | Unit       | Notes                                          |
+| -------- | ------------------ | ---------- | ---------------------------------------------- |
+| `venue`  | venue id or `null` | identifier | Venue id, or `null` when the venue is unknown. |
+| `reason` | string             | text       | Why the pool closed.                           |
 
 The `venue` field on a `closed` event is `VenueId | null` in `src/types.ts`.
 
@@ -119,11 +141,11 @@ The `venue` field on a `closed` event is `VenueId | null` in `src/types.ts`.
 
 A migrated event reports that a curve completed. Tadpole stops pricing the completed curve. The event includes the common fields and:
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
-| `fromPool` | address | account | Pool that completed. |
-| `toPool` | address or `null` | account | Destination pool, or `null` when unknown. |
-| `venue` | venue id | id | Destination venue. |
+| Field      | Type              | Unit    | Notes                                     |
+| ---------- | ----------------- | ------- | ----------------------------------------- |
+| `fromPool` | address           | account | Pool that completed.                      |
+| `toPool`   | address or `null` | account | Destination pool, or `null` when unknown. |
+| `venue`    | venue id          | id      | Destination venue.                        |
 
 In a `migrated` event, `pool` equals `fromPool`, and `venue` is the destination venue. `toPool` is `Address | null` in `src/types.ts`.
 
@@ -131,32 +153,32 @@ In a `migrated` event, `pool` equals `fromPool`, and `venue` is the destination 
 
 Candles are price candles built from pool state, not trades, and carry no traded volume. Tadpole emits a `candle` event when a priced tick updates an interval. The open, high, low, and close values come from `priceQuotePerBase` and are expressed in quote units per base unit. The event includes the common fields and:
 
-| Field | Type | Unit | Nullability | Notes |
-| --- | --- | --- | --- | --- |
-| `interval` | string | candle interval | required | Configured interval such as `1m`. |
-| `open` | number | quote units per base unit | required | First priced tick in the period. |
-| `high` | number | quote units per base unit | required | Highest priced tick in the period. |
-| `low` | number | quote units per base unit | required | Lowest priced tick in the period. |
-| `close` | number | quote units per base unit | required | Latest priced tick in the period. |
-| `startTsMs` | number | milliseconds since Unix epoch | required | Inclusive period start. |
-| `endTsMs` | number | milliseconds since Unix epoch | required | Exclusive period end. |
-| `updateCount` | number | tick count | required | Number of priced ticks that updated this candle. |
+| Field         | Type   | Unit                          | Nullability | Notes                                            |
+| ------------- | ------ | ----------------------------- | ----------- | ------------------------------------------------ |
+| `interval`    | string | candle interval               | required    | Configured interval such as `1m`.                |
+| `open`        | number | quote units per base unit     | required    | First priced tick in the period.                 |
+| `high`        | number | quote units per base unit     | required    | Highest priced tick in the period.               |
+| `low`         | number | quote units per base unit     | required    | Lowest priced tick in the period.                |
+| `close`       | number | quote units per base unit     | required    | Latest priced tick in the period.                |
+| `startTsMs`   | number | milliseconds since Unix epoch | required    | Inclusive period start.                          |
+| `endTsMs`     | number | milliseconds since Unix epoch | required    | Exclusive period end.                            |
+| `updateCount` | number | tick count                    | required    | Number of priced ticks that updated this candle. |
 
 ### `error`
 
 An `error` event reports a pool-level failure. The `message` contains no secrets, URLs with credentials, or API keys. The event includes the common fields and:
 
-| Field | Type | Unit | Nullability | Notes |
-| --- | --- | --- | --- | --- |
-| `reason` | string | code | required | One of the reason codes below. |
-| `message` | string | text | required | Human-readable detail with secrets removed. |
+| Field     | Type   | Unit | Nullability | Notes                                       |
+| --------- | ------ | ---- | ----------- | ------------------------------------------- |
+| `reason`  | string | code | required    | One of the reason codes below.              |
+| `message` | string | text | required    | Human-readable detail with secrets removed. |
 
-| Reason code | Meaning |
-| --- | --- |
+| Reason code           | Meaning                                                   |
+| --------------------- | --------------------------------------------------------- |
 | `decimalsUnavailable` | Base or quote mint decimals could not be read from chain. |
-| `decodeFailed` | The pool or a related account could not be decoded. |
-| `unsupportedVenue` | The pool owner is not a supported venue. |
-| `accountClosed` | The pool account or a required related account is closed. |
+| `decodeFailed`        | The pool or a related account could not be decoded.       |
+| `unsupportedVenue`    | The pool owner is not a supported venue.                  |
+| `accountClosed`       | The pool account or a required related account is closed. |
 
 A pool that emits `decimalsUnavailable` emits no ticks. Other pools continue.
 
@@ -164,11 +186,11 @@ A pool that emits `decimalsUnavailable` emits no ticks. Other pools continue.
 
 A `providerSwitch` event reports RPC failover. Like every other event, it carries all of the common fields: `type`, `version`, `pool`, `venue`, `slot`, and `tsMs`. It also carries:
 
-| Field | Type | Unit | Notes |
-| --- | --- | --- | --- |
-| `from` | `'primary'` or `'fallback'` | id | Provider in use before the switch. |
-| `to` | `'primary'` or `'fallback'` | id | Provider in use after the switch. |
-| `reason` | string | text | Failure that triggered the switch. |
+| Field    | Type                        | Unit | Notes                              |
+| -------- | --------------------------- | ---- | ---------------------------------- |
+| `from`   | `'primary'` or `'fallback'` | id   | Provider in use before the switch. |
+| `to`     | `'primary'` or `'fallback'` | id   | Provider in use after the switch.  |
+| `reason` | string                      | text | Failure that triggered the switch. |
 
 The `pool`, `venue`, and `slot` fields are `null` on this event.
 
@@ -186,42 +208,42 @@ Captured from `node dist/cli.js demo --json` (`candle`, `gap`, `migrated`, `stal
 {"type":"error","version":1,"pool":"So11111111111111111111111111111111111111112","venue":null,"slot":488294572,"tsMs":1798741918587,"reason":"unsupportedVenue","message":"No venue adapter for owner TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"}
 ```
 
-`node dist/cli.js demo --json` does not emit `closed` or `providerSwitch`. The two lines below are the exact JSON lines from the record test fixture in `src/record.test.ts`.
+`node dist/cli.js demo --json` does not emit `closed` or `providerSwitch`. The two lines below are the exact stdout NDJSON objects asserted by `src/poolStream.test.ts`.
 
 ```json
-{"type":"providerSwitch","tsMs":5,"from":"primary","to":"fallback","reason":"timeout"}
-{"type":"closed","version":1,"pool":"58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2","venue":"raydium-cpmm","slot":12,"tsMs":6,"reason":"closed"}
+{"type":"providerSwitch","version":1,"pool":null,"venue":null,"slot":null,"tsMs":1000,"from":"primary","to":"fallback","reason":"primary down"}
+{"type":"closed","version":1,"pool":"4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi","venue":null,"slot":null,"tsMs":1000,"reason":"pool account is missing"}
 ```
 
 ## Decode and inspect
 
 `tadpole decode` writes the following object when the resolved output format is NDJSON.
 
-| Field | Description |
-| --- | --- |
-| `version` | schema version `1` |
-| `venue` | venue id |
-| `pool` | pool address |
-| `owner` | owner program id |
-| `slot` | slot number, or `null` for offline decode |
-| `baseMint`, `quoteMint` | mint addresses |
-| `baseReserve`, `quoteReserve` | raw reserves as integer strings |
-| `baseDecimals`, `quoteDecimals` | mint decimals |
-| `priceQuotePerBase` | quote units per base unit, or `null` when the pool is complete |
-| `complete` | boolean |
+| Field                           | Description                                                    |
+| ------------------------------- | -------------------------------------------------------------- |
+| `version`                       | schema version `1`                                             |
+| `venue`                         | venue id                                                       |
+| `pool`                          | pool address                                                   |
+| `owner`                         | owner program id                                               |
+| `slot`                          | slot number, or `null` for offline decode                      |
+| `baseMint`, `quoteMint`         | mint addresses                                                 |
+| `baseReserve`, `quoteReserve`   | raw reserves as integer strings                                |
+| `baseDecimals`, `quoteDecimals` | mint decimals                                                  |
+| `priceQuotePerBase`             | quote units per base unit, or `null` when the pool is complete |
+| `complete`                      | boolean                                                        |
 
 `tadpole inspect` writes the following object when the resolved output format is NDJSON.
 
-| Field | Description |
-| --- | --- |
-| `version` | schema version `1` |
-| `account` | account address, or `null` when only `--data` is supplied |
-| `owner` | owner program id |
-| `slot` | slot number, or `null` for offline inspect |
-| `lamports` | lamports as an integer string |
-| `executable` | boolean |
-| `dataLength` | byte length of the account data |
-| `decode` | the `decode` JSON object when the owner is a supported venue, otherwise `null` |
+| Field        | Description                                                                    |
+| ------------ | ------------------------------------------------------------------------------ |
+| `version`    | schema version `1`                                                             |
+| `account`    | account address, or `null` when only `--data` is supplied                      |
+| `owner`      | owner program id                                                               |
+| `slot`       | slot number, or `null` for offline inspect                                     |
+| `lamports`   | lamports as an integer string                                                  |
+| `executable` | boolean                                                                        |
+| `dataLength` | byte length of the account data                                                |
+| `decode`     | the `decode` JSON object when the owner is a supported venue, otherwise `null` |
 
 Decimals come from the mint accounts on chain. Tadpole reads SPL Token and Token-2022 mint accounts. If Tadpole cannot resolve the decimals, `tadpole decode` and `tadpole inspect` fail with a decode failure.
 
@@ -231,25 +253,25 @@ Decimals come from the mint accounts on chain. Tadpole reads SPL Token and Token
 
 ### Header
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `format` | string | Always `tadpole-record`. |
-| `version` | `1` | Record format version. |
-| `created` | string | ISO-8601 timestamp of file creation. |
+| Field            | Type   | Notes                                        |
+| ---------------- | ------ | -------------------------------------------- |
+| `format`         | string | Always `tadpole-record`.                     |
+| `version`        | `1`    | Record format version.                       |
+| `created`        | string | ISO-8601 timestamp of file creation.         |
 | `tadpoleVersion` | string | Tadpole package version that wrote the file. |
 
 ### Account-update line
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `type` | `'accountUpdate'` | Discriminator. |
-| `pool` | address | Watched pool. |
-| `account` | address | Updated account. |
-| `owner` | address | Owner program id. |
-| `slot` | number | Update slot. |
-| `lamports` | integer string | Account lamports. |
-| `executable` | boolean | Account executable flag. |
-| `data` | string | Base64 account data. |
+| Field        | Type              | Notes                    |
+| ------------ | ----------------- | ------------------------ |
+| `type`       | `'accountUpdate'` | Discriminator.           |
+| `pool`       | address           | Watched pool.            |
+| `account`    | address           | Updated account.         |
+| `owner`      | address           | Owner program id.        |
+| `slot`       | number            | Update slot.             |
+| `lamports`   | integer string    | Account lamports.        |
+| `executable` | boolean           | Account executable flag. |
+| `data`       | string            | Base64 account data.     |
 
 ### Lifecycle lines
 

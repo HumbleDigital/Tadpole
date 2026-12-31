@@ -8,17 +8,17 @@ The `@humbledigital/tadpole` package is unpublished. Clone the repository from s
 
 `package.json` defines the root entry point and eight subpath exports:
 
-| Export path | Compiled module | Types |
-| --- | --- | --- |
-| `@humbledigital/tadpole` (`.`) | `./dist/index.js` | `./dist/index.d.ts` |
-| `@humbledigital/tadpole/config` | `./dist/config.js` | `./dist/config.d.ts` |
-| `@humbledigital/tadpole/rpc` | `./dist/rpc/index.js` | `./dist/rpc/index.d.ts` |
-| `@humbledigital/tadpole/venues` | `./dist/venues/index.js` | `./dist/venues/index.d.ts` |
-| `@humbledigital/tadpole/stream` | `./dist/poolStream.js` | `./dist/poolStream.d.ts` |
-| `@humbledigital/tadpole/metrics` | `./dist/metrics.js` | `./dist/metrics.d.ts` |
-| `@humbledigital/tadpole/record` | `./dist/record.js` | `./dist/record.d.ts` |
-| `@humbledigital/tadpole/replay` | `./dist/replay.js` | `./dist/replay.d.ts` |
-| `@humbledigital/tadpole/demo` | `./dist/demo.js` | `./dist/demo.d.ts` |
+| Export path                      | Compiled module          | Types                      |
+| -------------------------------- | ------------------------ | -------------------------- |
+| `@humbledigital/tadpole` (`.`)   | `./dist/index.js`        | `./dist/index.d.ts`        |
+| `@humbledigital/tadpole/config`  | `./dist/config.js`       | `./dist/config.d.ts`       |
+| `@humbledigital/tadpole/rpc`     | `./dist/rpc/index.js`    | `./dist/rpc/index.d.ts`    |
+| `@humbledigital/tadpole/venues`  | `./dist/venues/index.js` | `./dist/venues/index.d.ts` |
+| `@humbledigital/tadpole/stream`  | `./dist/poolStream.js`   | `./dist/poolStream.d.ts`   |
+| `@humbledigital/tadpole/metrics` | `./dist/metrics.js`      | `./dist/metrics.d.ts`      |
+| `@humbledigital/tadpole/record`  | `./dist/record.js`       | `./dist/record.d.ts`       |
+| `@humbledigital/tadpole/replay`  | `./dist/replay.js`       | `./dist/replay.d.ts`       |
+| `@humbledigital/tadpole/demo`    | `./dist/demo.js`         | `./dist/demo.d.ts`         |
 
 ## What the library exposes
 
@@ -56,11 +56,16 @@ const ticks = items.filter((item) => !('type' in item));
 const events = items.filter((item) => 'type' in item);
 
 console.log(
-  'commitment:', config.commitment,
-  'venues:', registry.adapters.size,
-  'ticks:', ticks.length,
-  'events:', events.length,
-  'result.events:', result.events.length,
+  'commitment:',
+  config.commitment,
+  'venues:',
+  registry.adapters.size,
+  'ticks:',
+  ticks.length,
+  'events:',
+  events.length,
+  'result.events:',
+  result.events.length,
 );
 console.log('first tick:', serializeJson(ticks[0]));
 ```
