@@ -38,8 +38,3 @@ are especially appreciated.
 ## Responsible Disclosure
 
 We ask that you give us a reasonable opportunity to investigate and address reported issues before public disclosure.
-
----
-
-**VAULT77**  
-Truth first. Noise later.

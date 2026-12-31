@@ -5,7 +5,7 @@ Copyright Humble Digital LLC
 
 # Tadpole 2.0 CLI contract
 
-This document is the frozen CLI contract for Tadpole 2.0. Implementation of the commands lands in later pull requests. Legacy JavaScript scripts stay in place until a later removal change.
+This document is the CLI contract for Tadpole 2.0. The `tadpole` binary implements these commands.
 
 ## Package
 
@@ -59,17 +59,17 @@ When no output format is set, Tadpole uses auto detection. Auto writes text when
 
 ### Supported venues
 
-| Venue                         | Venue id            | Program id                                     | Registry on `main` at `c53c03ca` |
-| ----------------------------- | ------------------- | ---------------------------------------------- | -------------------------------- |
-| Raydium AMM v4                | `raydium-amm-v4`    | `675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8` | Yes                              |
-| Raydium CPMM                  | `raydium-cpmm`      | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` | Yes                              |
-| Raydium CLMM                  | `raydium-clmm`      | `CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK` | Lands with 2.0                   |
-| Raydium LaunchLab             | `raydium-launchlab` | `LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj`  | Lands with 2.0                   |
-| Meteora DLMM                  | `meteora-dlmm`      | `LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo`  | Lands with 2.0                   |
-| Meteora DAMM v2               | `meteora-dyn-v2`    | `cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG`  | Lands with 2.0                   |
-| Meteora dynamic bonding curve | `meteora-curve`     | `dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN`  | Lands with 2.0                   |
-| Pump.fun bonding curve        | `pumpfun`           | `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P`  | Yes                              |
-| Pump AMM                      | `pump-amm`          | `pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA`  | Yes                              |
+| Venue                         | Venue id            | Program id                                     | Registry |
+| ----------------------------- | ------------------- | ---------------------------------------------- | -------- |
+| Raydium AMM v4                | `raydium-amm-v4`    | `675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8` | Yes      |
+| Raydium CPMM                  | `raydium-cpmm`      | `CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C` | Yes      |
+| Raydium CLMM                  | `raydium-clmm`      | `CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK` | Yes      |
+| Raydium LaunchLab             | `raydium-launchlab` | `LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj`  | Yes      |
+| Meteora DLMM                  | `meteora-dlmm`      | `LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo`  | Yes      |
+| Meteora DAMM v2               | `meteora-dyn-v2`    | `cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG`  | Yes      |
+| Meteora dynamic bonding curve | `meteora-curve`     | `dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN`  | Yes      |
+| Pump.fun bonding curve        | `pumpfun`           | `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P`  | Yes      |
+| Pump AMM                      | `pump-amm`          | `pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA`  | Yes      |
 
 `raydium-amm` is an alias of `raydium-amm-v4`.
 
@@ -80,8 +80,8 @@ Constant-product venues are `raydium-amm-v4`, `raydium-amm`, `raydium-cpmm`, and
 `tadpole decode` accepts these inputs.
 
 - Positional pool address. Tadpole fetches the account over RPC, then decodes it.
-- `--data <base64>` with `--owner <program-id>` for offline decode. `--pool <address>` labels the result when the caller has a pool address.
-- A pool address together with `--data` and `--owner`. Tadpole uses the supplied bytes and skips the RPC fetch.
+- `--data <base64>` with `--owner <program-id>` for offline pool bytes. `--pool <address>` labels the result. Offline decode still reads related vaults and mint decimals over RPC.
+- A pool address together with `--data` and `--owner`. Tadpole uses the supplied bytes and skips the pool account RPC fetch.
 
 `tadpole inspect` accepts these inputs.
 
@@ -411,6 +411,16 @@ Recordings omit endpoints, URLs, keys, and headers. Credential-bearing strings a
 | `logs/app.log`                                                                                        | Removed. Logs go to stderr.                                                           |
 | `logs/poolTicks.log`                                                                                  | Removed. Use `--record <file>` to write a recording.                                  |
 | `idl/manifest.json`                                                                                   | Removed. `decode` uses the typed venue registry.                                      |
+
+## Discover output
+
+`discover` writes one NDJSON object when the resolved format is NDJSON:
+
+- `version`: schema version `1`
+- `mint`: requested mint
+- `pools`: array of `{ pool, market, quoteMint }`
+
+Without `SOLANATRACKER_DATA_API_KEY`, `discover` exits `2`.
 
 ## Migration notes
 

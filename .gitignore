@@ -49,6 +49,7 @@ typings/
 
 # Compiled TypeScript
 dist
+demo.out.ndjson
 
 # Optional npm cache directory
 .npm
