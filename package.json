@@ -1,47 +1,76 @@
 {
   "name": "@humbledigital/tadpole",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
-  "type": "commonjs",
-  "description": "POC for decoding Solana pool accounts and computing spot prices.",
+  "type": "module",
+  "description": "Read-only Solana pool decoder, snapshot, and watch CLI.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24.0.0"
   },
+  "bin": {
+    "tadpole": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    },
+    "./rpc": {
+      "types": "./dist/rpc/index.d.ts",
+      "import": "./dist/rpc/index.js"
+    },
+    "./venues": {
+      "types": "./dist/venues/index.d.ts",
+      "import": "./dist/venues/index.js"
+    },
+    "./stream": {
+      "types": "./dist/poolStream.d.ts",
+      "import": "./dist/poolStream.js"
+    },
+    "./metrics": {
+      "types": "./dist/metrics.d.ts",
+      "import": "./dist/metrics.js"
+    },
+    "./record": {
+      "types": "./dist/record.d.ts",
+      "import": "./dist/record.js"
+    },
+    "./replay": {
+      "types": "./dist/replay.d.ts",
+      "import": "./dist/replay.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "import": "./dist/demo.js"
+    }
+  },
   "scripts": {
-    "app": "dotenvx run -- node app.js",
-    "inspect": "dotenvx run -- node inspectAccount.js",
-    "decode:pool": "dotenvx run -- node tools/decodePool.js",
-    "price:pool": "dotenvx run -- node tools/priceFromPool.js",
     "check:licenses": "node scripts/check-licenses.mjs",
-    "format": "prettier --write src docs/cli-contract.md docs/migration.md tsconfig.json vitest.config.ts eslint.config.mjs prettier.config.mjs package.json",
+    "format": "prettier --write src docs/cli-contract.md docs/migration.md tsconfig.json tsconfig.build.json vitest.config.ts eslint.config.mjs prettier.config.mjs package.json",
     "format:check": "prettier --check src docs/cli-contract.md docs/migration.md tsconfig.json tsconfig.build.json vitest.config.ts eslint.config.mjs prettier.config.mjs",
     "lint": "eslint src eslint.config.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
-    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').writeFileSync('dist/package.json', JSON.stringify({ type: 'module' }, null, 2) + '\\n')\"",
-    "test": "jest && vitest run --coverage"
+    "build": "tsc -p tsconfig.build.json && node -e \"import fs from 'node:fs'; fs.chmodSync('dist/cli.js', 0o755);\"",
+    "test": "vitest run --coverage",
+    "demo": "node dist/cli.js demo --json"
   },
   "dependencies": {
-    "@coral-xyz/anchor": "^0.32.1",
-    "@dotenvx/dotenvx": "^1.51.4",
-    "@solana-tracker/data-api": "^0.2.0",
-    "@solana/kit": "^8.7.0",
-    "@solana/web3.js": "^1.98.4",
-    "winston": "^3.19.0"
+    "@solana-tracker/data-api": "^1.0.0",
+    "@solana/kit": "^8.7.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.10.1",
     "@vitest/coverage-v8": "^3.2.4",
     "eslint": "^10.17.0",
-    "jest": "^29.7.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.79.0",
     "vitest": "^3.2.4"
-  },
-  "overrides": {
-    "toml": "5.0.1",
-    "jayson": "5.1.2"
   }
 }

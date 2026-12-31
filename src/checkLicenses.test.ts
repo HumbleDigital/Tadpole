@@ -1,20 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Humble Digital LLC
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { spawnSync } = require('child_process');
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
-const repoRoot = path.join(__dirname, '..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkerPath = path.join(repoRoot, 'scripts', 'check-licenses.mjs');
 
-function writeJson(filePath, value) {
+function writeJson(filePath: string, value: unknown): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function makeFixture(overrides = {}) {
+function makeFixture(overrides: {
+  rootVersion?: string;
+  badLicense?: string;
+  exceptions?: unknown[];
+}): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tadpole-license-'));
   writeJson(path.join(root, 'package.json'), {
     name: 'fixture',
@@ -46,7 +52,7 @@ function makeFixture(overrides = {}) {
   return root;
 }
 
-function runChecker(root) {
+function runChecker(root: string) {
   return spawnSync(process.execPath, [checkerPath, '--root', root], {
     cwd: repoRoot,
     encoding: 'utf8',
@@ -54,7 +60,7 @@ function runChecker(root) {
 }
 
 describe('check-licenses', () => {
-  test('repo license check passes on the installed tree', () => {
+  it('passes on the installed tree', () => {
     const result = spawnSync(process.execPath, [checkerPath], {
       cwd: repoRoot,
       encoding: 'utf8',
@@ -63,14 +69,14 @@ describe('check-licenses', () => {
     expect(result.stdout).toMatch(/License check passed/);
   });
 
-  test('fails on a non-allowlisted license', () => {
+  it('fails on a non-allowlisted license', () => {
     const root = makeFixture({ badLicense: 'GPL-3.0-only' });
     const result = runChecker(root);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toMatch(/bad-pkg@1.0.0: license GPL-3.0-only is not allowlisted/);
   });
 
-  test('fails when package.json version is >= 2.0.0 and an exception remains', () => {
+  it('fails when package.json version is >= 2.0.0 and an exception remains', () => {
     const root = makeFixture({
       rootVersion: '2.0.0',
       exceptions: [

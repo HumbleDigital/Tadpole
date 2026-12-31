@@ -8,62 +8,9 @@ Tadpole itself.
 Dependency license findings
 ---------------------------
 
-rpc-websockets
-  Installed version: 9.3.10
-  Declared license: LGPL-3.0-only
-  Source: https://github.com/elpheria/rpc-websockets
-  Pulled in by: @solana/web3.js
-  LICENSE file: LGPL-3.0 notice pointing to
-  https://www.gnu.org/licenses/lgpl-3.0.html
-  Redistribution: LGPL-3.0 terms apply to this library. Tadpole currently
-  consumes it as an npm dependency of @solana/web3.js. A temporary license
-  check exception is recorded in license-check.config.json and expires when
-  Tadpole package.json version is >= 2.0.0.
-
-text-encoding-utf-8
-  Installed version: 1.0.2
-  package.json license field: none
-  Source: https://github.com/arv/text-encoding-utf-8
-  Pulled in by: borsh, via @solana/web3.js
-  Installed LICENSE.md text:
-    The encoding indexes, algorithms, and many comments in the code
-    derive from the Encoding Standard https://encoding.spec.whatwg.org/
-
-    Otherwise...
-
-    This is free and unencumbered software released into the public domain.
-
-    Anyone is free to copy, modify, publish, use, compile, sell, or
-    distribute this software, either in source code form or as a compiled
-    binary, for any purpose, commercial or non-commercial, and by any
-    means.
-
-    In jurisdictions that recognize copyright laws, the author or authors
-    of this software dedicate any and all copyright interest in the
-    software to the public domain. We make this dedication for the benefit
-    of the public at large and to the detriment of our heirs and
-    successors. We intend this dedication to be an overt act of
-    relinquishment in perpetuity of all present and future rights to this
-    software under copyright law.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-    IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-    OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-    ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-    OTHER DEALINGS IN THE SOFTWARE.
-
-    For more information, please refer to <http://unlicense.org/>
-  Redistribution: LICENSE.md is the Unlicense. npm metadata still has no
-  license field, so a temporary license check exception is recorded in
-  license-check.config.json and expires when Tadpole package.json version
-  is >= 2.0.0.
-
-exit
-  Installed version: 0.1.2
-  package.json uses the legacy "licenses" field: MIT
-  LICENSE-MIT is the MIT license.
+@solana/kit and @solana-tracker/data-api are the runtime dependencies.
+Transitive packages in the lockfile use licenses on the allowlist in
+license-check.config.json.
 
 pako
   Declared license: (MIT AND Zlib)
@@ -78,81 +25,5 @@ Apache-2.0 packages in the current lockfile install LICENSE or LICENSE.txt
 where those files are published. No NOTICE files were present in the
 installed dependency tree at the time of this review.
 
-Retained program IDLs
----------------------
-
-These JSON files are Anchor or Shank interface descriptions used only to
-decode on-chain account layouts. The copies in idl/ do not include a
-license file. Upstream license statements below are taken from the named
-public repositories where those repositories publish one.
-
-idl/raydium-cpmm.json
-  Program: CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C
-  Interface name: raydium_cp_swap
-  Likely source: Raydium CPMM / CP-Swap IDL
-  Related public repos:
-    https://github.com/raydium-io/raydium-idl (no SPDX license reported)
-    https://github.com/raydium-io/raydium-cp-swap (Apache-2.0)
-
-idl/raydium-clmm.json
-  Program: CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK
-  Interface name: amm_v3
-  Related public repo:
-    https://github.com/raydium-io/raydium-clmm (Apache-2.0)
-    https://github.com/raydium-io/raydium-idl (no SPDX license reported)
-
-idl/raydium-amm.json
-  Interface name: raydium_amm version 0.3.0
-  Related public repo:
-    https://github.com/raydium-io/raydium-amm (Apache-2.0)
-
-idl/custom/raydium-amm-v4.json
-  Program: 675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8
-  Interface name: raydium_amm version 0.3.0, metadata.origin shank
-  Related public repo:
-    https://github.com/raydium-io/raydium-amm (Apache-2.0)
-
-idl/raydium-launchlab.json
-  Program: LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj
-  Interface name: raydium_launchpad
-  Related public IDL collection:
-    https://github.com/raydium-io/raydium-idl (no SPDX license reported)
-  A license grant for this retained copy was not recorded in this
-  repository.
-
-idl/meteora-dlmm.json
-  Program: LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo
-  Interface name: lb_clmm version 0.11.0
-  Related public repo:
-    https://github.com/MeteoraAg/dlmm-sdk (no SPDX license reported;
-    repository publishes idls/dlmm.json)
-  A license grant for this retained copy was not recorded in this
-  repository.
-
-idl/meteora-dyn-v2.json
-  Program: cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG
-  Interface name: cp_amm version 0.1.7
-  A public upstream license for this retained copy was not identified
-  in this review.
-
-idl/meteora-curve.json
-  Program: dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN
-  Interface name: dynamic_bonding_curve version 0.1.9
-  A public upstream license for this retained copy was not identified
-  in this review.
-
-idl/pumpfun.json
-  Program: 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P
-  Interface name: pump version 0.1.0
-  Related public docs repo:
-    https://github.com/pump-fun/pump-public-docs (no SPDX license reported)
-  A license grant for this retained copy was not recorded in this
-  repository.
-
-idl/pump-amm.json
-  Program: pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA
-  Interface name: pump_amm version 0.1.0
-  Related public docs repo:
-    https://github.com/pump-fun/pump-public-docs (no SPDX license reported)
-  A license grant for this retained copy was not recorded in this
-  repository.
+Tadpole 2.0 no longer vendors Anchor IDL copies. Decode uses the typed
+venue registry in src/venues.

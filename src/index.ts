@@ -119,6 +119,24 @@ export type {
   VenueId,
 } from './types.js';
 export { VENUE_IDS } from './types.js';
+export { TADPOLE_VERSION } from './version.js';
+export {
+  resolveOutputFormat,
+  formatPipelineOutput,
+  formatTickText,
+  formatEventText,
+  type ResolvedOutputFormat,
+} from './cliFormat.js';
+export { parseCli, cliUsage, type CliCommand, type CliParseResult } from './cliParse.js';
+export { runCli, type CliDeps } from './cli.js';
+export { decodePoolAccount, type DecodeJson, type InspectJson } from './decodePool.js';
+export {
+  discoverPools,
+  requireDiscoverKey,
+  DiscoverError,
+  type DiscoverClient,
+  type DiscoverResult,
+} from './discover.js';
 export {
   createMintDecimalsCache,
   createVenueRegistry,

@@ -31,6 +31,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Demo NDJSON
+        run: |
+          node dist/cli.js demo --json > demo.out.ndjson
+          diff -u fixtures/demo.expected.ndjson demo.out.ndjson
 
   secret-scan:
     runs-on: ubuntu-latest

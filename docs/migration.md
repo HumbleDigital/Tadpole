@@ -5,7 +5,7 @@ Copyright Humble Digital LLC
 
 # Migration notes for Tadpole 2.0
 
-This page restates the frozen CLI contract in `docs/cli-contract.md`. Command implementations land in later pull requests. Legacy JavaScript scripts continue to work until they are removed.
+This page restates the CLI contract in `docs/cli-contract.md`. Tadpole 2.0 ships the `tadpole` binary and removes the legacy JavaScript scripts.
 
 ## Package and runtime
 
@@ -22,9 +22,9 @@ This page restates the frozen CLI contract in `docs/cli-contract.md`. Command im
 - `tadpole watch <pool...>` with `--json`, `--format`, `--replay <file>`, and `--record <file>`
 - `tadpole decode [<pool>]`
 - `tadpole inspect [<account>]`
-- Optional `tadpole discover <mint>`, which needs a user-supplied SolanaTracker key. Core commands never load that client.
+- Optional `tadpole discover <mint>`, which needs a user-supplied SolanaTracker key. Core commands never load that client. NDJSON output is one object with `version`, `mint`, and `pools`. Missing key exits `2`.
 
-`decode` uses the typed venue registry in `src/venues`. Tadpole 2.0 removes `idl/manifest.json`. Supported venues are Raydium AMM v4, CPMM, CLMM, and LaunchLab, Meteora DLMM, DAMM v2, and dynamic bonding curve, Pump.fun bonding curve, and Pump AMM. Program ids are listed in `docs/cli-contract.md`. Raydium CLMM, Raydium LaunchLab, Meteora DLMM, Meteora DAMM v2, and Meteora dynamic bonding curve land with 2.0.
+`decode` uses the typed venue registry in `src/venues`. Tadpole 2.0 removes `idl/manifest.json`. Supported venues are Raydium AMM v4, CPMM, CLMM, and LaunchLab, Meteora DLMM, DAMM v2, and dynamic bonding curve, Pump.fun bonding curve, and Pump AMM. Program ids are listed in `docs/cli-contract.md`.
 
 Pump.fun bonding curve accounts need `--base-mint` or `--quote-mint`.
 

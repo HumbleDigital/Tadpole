@@ -1,38 +1,27 @@
 # Coding Agent Guide
 
 ## Repo context
-- This is a lightweight Node.js POC for decoding Solana pool accounts and computing spot prices.
-- Scripts live in the repo root; Anchor IDLs live in `idl/`.
-- The RPC URL must come from `RPC_URL` in the environment (see `.env`).
+- Tadpole is a read-only Node.js CLI and library for decoding Solana pool accounts and streaming pool ticks.
+- Source lives in `src/`. The CLI binary is `tadpole`.
+- The RPC URL comes from `TADPOLE_RPC_URL`, then `RPC_URL`. The default is public mainnet.
 
-## Primary goals (short-term)
-- Keep scripts runnable directly with `node`.
+## Primary goals
+- Keep the package ESM, unpublished, and runnable on Node.js `>=24.0.0`.
 - Avoid hardcoded secrets or RPC URLs in code.
-- Expand support for pool decoding and price calculation (Raydium CPMM, Meteora DLMM first).
+- Drive decode through the typed venue registry in `src/venues`.
 
-## Planned stack (as we expand)
+## Stack
 - `@solana/kit` for RPC client creation and Solana interactions.
-- `winston` for structured logging.
-- `@solana-tracker/data-api` for SolanaTracker data access.
+- `@solana-tracker/data-api` only for optional `tadpole discover`.
+- Vitest for tests. Logs go to stderr.
 
 ## Conventions
 - Prefer small modules and clear CLI usage strings.
-- When adding dependencies, update `README.md` and add a `package.json` if needed.
-- Keep output and logs concise and structured.
 - Use ASCII-only edits unless the file already contains Unicode.
 - Data API usage is REST-only (no WebSocket/Datastream).
-- RPC work may use both HTTP and WebSocket connections; both share the same base URL and API key.
-- IDL files should be named after the Data API `market` value (e.g., `idl/raydium-cpmm.json`).
-- Decoding is driven by `idl/manifest.json`; add new markets there instead of adding new scripts.
-- Generic tooling scripts live in `tools/` (avoid market-specific scripts).
-- Logging uses `lib/logger.js` (Winston). `NODE_ENV` controls log verbosity; logs go to `logs/app.log`.
-- RPC clients are created via `lib/solanaRpc.js` using `@solana/kit` (HTTP + WSS).
-- Environment variables are loaded with `dotenvx`; npm scripts wrap `dotenvx run --`.
-
-## Adding a new market (agent checklist)
-1. Add `idl/<market>.json` using the Data API `market` string.
-2. Update `idl/manifest.json` with `accountName`, `vaultFields`, and `mintFields`.
-3. Use `node app.js <TOKEN_MINT>` to validate decoding and price output.
+- Decoding is driven by `src/venues/registry.ts`.
+- Environment variables are read from the process environment. Do not add dotenv.
 
 ## Quick commands
-- `node inspectAccount.js <ACCOUNT_PUBKEY>`
+- `npm run build && node dist/cli.js demo --json`
+- `node dist/cli.js inspect <ACCOUNT>`
