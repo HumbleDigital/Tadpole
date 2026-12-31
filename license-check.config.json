@@ -1,0 +1,36 @@
+{
+  "allowlist": [
+    "MIT",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "BlueOak-1.0.0",
+    "Python-2.0",
+    "Zlib",
+    "CC-BY-4.0"
+  ],
+  "allowlistNotes": {
+    "Zlib": "Permissive OSI license. Present because pako declares (MIT AND Zlib).",
+    "CC-BY-4.0": "Attribution license used by caniuse-lite for browser compatibility data. Redistribution is allowed with attribution."
+  },
+  "exceptions": [
+    {
+      "name": "rpc-websockets",
+      "license": "LGPL-3.0-only",
+      "reason": "Transitive dependency of @solana/web3.js. LGPL-3.0-only is not on the permissive allowlist. Temporary exception until Tadpole package.json version is >= 2.0.0, when @solana/web3.js is scheduled for removal.",
+      "expiresWhenPackageVersionGte": "2.0.0"
+    },
+    {
+      "name": "text-encoding-utf-8",
+      "license": null,
+      "inspectedLicenseFile": "LICENSE.md",
+      "inspectedLicense": "Unlicense",
+      "reason": "package.json has no license field. Installed LICENSE.md is the Unlicense public-domain dedication (http://unlicense.org/). Temporary exception until Tadpole package.json version is >= 2.0.0 because npm metadata remains unlicensed.",
+      "expiresWhenPackageVersionGte": "2.0.0"
+    }
+  ]
+}

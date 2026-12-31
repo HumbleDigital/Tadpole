@@ -4,11 +4,13 @@
   "private": true,
   "type": "commonjs",
   "description": "POC for decoding Solana pool accounts and computing spot prices.",
+  "license": "Apache-2.0",
   "scripts": {
     "app": "dotenvx run -- node app.js",
     "inspect": "dotenvx run -- node inspectAccount.js",
     "decode:pool": "dotenvx run -- node tools/decodePool.js",
     "price:pool": "dotenvx run -- node tools/priceFromPool.js",
+    "check:licenses": "node scripts/check-licenses.mjs",
     "test": "jest"
   },
   "dependencies": {
