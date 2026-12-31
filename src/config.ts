@@ -50,7 +50,7 @@ export class ConfigError extends Error {
 
 const COMMITMENTS = new Set<Commitment>(['processed', 'confirmed', 'finalized']);
 const LOG_LEVELS = new Set<LogLevel>(['error', 'warn', 'info', 'debug']);
-const OUTPUT_FORMATS = new Set<OutputFormat>(['ndjson', 'text']);
+const OUTPUT_FORMATS = new Set<OutputFormat>(['auto', 'ndjson', 'text']);
 const CANDLE_INTERVAL = /^(?:[1-9][0-9]*)(?:s|m|h|d)$/;
 
 const DEFAULTS = {
@@ -65,7 +65,7 @@ const DEFAULTS = {
     failoverAfter: 3,
   },
   logLevel: 'info' as const,
-  outputFormat: 'ndjson' as const,
+  outputFormat: 'auto' as const,
 };
 
 type PartialLayer = {
@@ -131,19 +131,24 @@ function parseNonNegativeNumber(value: string | number, label: string, max?: num
   return parsed;
 }
 
-function splitList(value: string): string[] {
-  return value
-    .split(',')
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+function rejectEmptyEntries(parts: readonly string[], label: string): string[] {
+  const trimmed = parts.map((part) => part.trim());
+  if (trimmed.some((part) => part.length === 0)) {
+    fail(`Invalid ${label}: empty entries are not allowed`);
+  }
+  return trimmed;
+}
+
+function splitList(value: string, label: string): string[] {
+  return rejectEmptyEntries(value.split(','), label);
 }
 
 function asStringArray(value: unknown, label: string): string[] {
   if (typeof value === 'string') {
-    return splitList(value);
+    return splitList(value, label);
   }
   if (Array.isArray(value) && value.every((entry) => typeof entry === 'string')) {
-    return value;
+    return rejectEmptyEntries(value, label);
   }
   fail(`Invalid ${label}: expected a string or string array`);
 }
@@ -214,11 +219,13 @@ function layerFromFile(record: Record<string, unknown>): PartialLayer {
 
 function layerFromEnv(env: NodeJS.Dict<string>): PartialLayer {
   const layer: PartialLayer = {};
-  if (env.TADPOLE_POOLS) layer.pools = splitList(env.TADPOLE_POOLS);
+  if (env.TADPOLE_POOLS) layer.pools = splitList(env.TADPOLE_POOLS, 'TADPOLE_POOLS');
   if (env.TADPOLE_BASE_MINT) layer.baseMint = env.TADPOLE_BASE_MINT;
   if (env.TADPOLE_QUOTE_MINT) layer.quoteMint = env.TADPOLE_QUOTE_MINT;
   if (env.TADPOLE_COMMITMENT) layer.commitment = env.TADPOLE_COMMITMENT;
-  if (env.TADPOLE_CANDLE_INTERVALS) layer.candleIntervals = splitList(env.TADPOLE_CANDLE_INTERVALS);
+  if (env.TADPOLE_CANDLE_INTERVALS) {
+    layer.candleIntervals = splitList(env.TADPOLE_CANDLE_INTERVALS, 'TADPOLE_CANDLE_INTERVALS');
+  }
   if (env.TADPOLE_SUBSCRIPTION_LIMIT) layer.subscriptionLimit = env.TADPOLE_SUBSCRIPTION_LIMIT;
   if (env.TADPOLE_RECONNECT_MAX_ATTEMPTS) {
     layer.reconnectMaxAttempts = env.TADPOLE_RECONNECT_MAX_ATTEMPTS;
@@ -281,7 +288,7 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
         pools.push(consume());
         break;
       case '--pools':
-        pools.push(...splitList(consume()));
+        pools.push(...splitList(consume(), 'pools'));
         break;
       case '--base-mint':
         layer.baseMint = consume();
@@ -296,7 +303,7 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
         intervals.push(consume());
         break;
       case '--candle-intervals':
-        intervals.push(...splitList(consume()));
+        intervals.push(...splitList(consume(), 'candle intervals'));
         break;
       case '--subscription-limit':
         layer.subscriptionLimit = consume();
@@ -320,7 +327,14 @@ function layerFromArgv(argv: readonly string[]): PartialLayer {
         layer.logLevel = consume();
         break;
       case '--output-format':
+      case '--format':
         layer.outputFormat = consume();
+        break;
+      case '--json':
+        if (layer.outputFormat !== undefined && layer.outputFormat !== 'ndjson') {
+          fail('Invalid output format: --json conflicts with --format');
+        }
+        layer.outputFormat = 'ndjson';
         break;
       case '--rpc-url':
       case '--rpc-fallback-url':
@@ -491,6 +505,9 @@ export function loadTadpoleConfig(input: ConfigInput = {}): TadpoleConfig {
   );
   if (!OUTPUT_FORMATS.has(outputFormatRaw as OutputFormat)) {
     fail(`Invalid output format: ${outputFormatRaw}`);
+  }
+  if (argv.includes('--json') && outputFormatRaw !== 'ndjson') {
+    fail('Invalid output format: --json conflicts with --format');
   }
 
   const primaryUrl = parseHttpUrl(env.TADPOLE_RPC_URL || env.RPC_URL || DEFAULT_RPC_URL, 'RPC URL');

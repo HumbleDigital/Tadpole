@@ -22,9 +22,14 @@ export type Commitment = 'processed' | 'confirmed' | 'finalized';
 
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
-export type OutputFormat = 'ndjson' | 'text';
+export type OutputFormat = 'auto' | 'ndjson' | 'text';
 
 export type RpcProviderId = 'primary' | 'fallback';
+
+export type PoolHealth = 'fresh' | 'stale' | 'closed';
+
+export type ErrorReason =
+  'decimalsUnavailable' | 'decodeFailed' | 'unsupportedVenue' | 'accountClosed';
 
 export type PoolReserves = {
   readonly baseAmount: bigint;
@@ -61,10 +66,15 @@ export type PoolTickV1 = {
   readonly quoteReserve: bigint;
   readonly baseDecimals: number;
   readonly quoteDecimals: number;
-  readonly baseReserveUi: number | null;
-  readonly quoteReserveUi: number | null;
+  readonly baseReserveUi: number;
+  readonly quoteReserveUi: number;
   readonly stalenessMs: number;
+  readonly health: PoolHealth;
   readonly reserveChange: ReserveChange | null;
+  readonly quoteReserveChangeWindowMs: number;
+  readonly quoteReserveChangeNet: number | null;
+  readonly quoteReserveChangeAbs: number | null;
+  readonly priceImpactCp: number | null;
 };
 
 export type PoolTick = PoolTickV1;
@@ -107,6 +117,26 @@ export type MigratedEvent = EventCommon & {
   readonly venue: VenueId;
 };
 
+export type CandleEvent = EventCommon & {
+  readonly type: 'candle';
+  readonly pool: Address;
+  readonly venue: VenueId;
+  readonly interval: string;
+  readonly open: number;
+  readonly high: number;
+  readonly low: number;
+  readonly close: number;
+  readonly startTsMs: number;
+  readonly endTsMs: number;
+  readonly updateCount: number;
+};
+
+export type ErrorEvent = EventCommon & {
+  readonly type: 'error';
+  readonly reason: ErrorReason;
+  readonly message: string;
+};
+
 export type ProviderSwitchEvent = {
   readonly type: 'providerSwitch';
   readonly from: RpcProviderId;
@@ -120,7 +150,13 @@ export type ProviderSwitchEvent = {
 };
 
 export type TadpoleEvent =
-  StaleEvent | GapEvent | ClosedEvent | MigratedEvent | ProviderSwitchEvent;
+  | StaleEvent
+  | GapEvent
+  | ClosedEvent
+  | MigratedEvent
+  | CandleEvent
+  | ErrorEvent
+  | ProviderSwitchEvent;
 
 export type RecordHeader = {
   readonly format: 'tadpole-record';
