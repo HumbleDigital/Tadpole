@@ -6,6 +6,7 @@ on: pull_request
 permissions:
   contents: write
   pull-requests: write
+  vulnerability-alerts: read
 jobs:
   automerge:
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main'
@@ -14,16 +15,31 @@ jobs:
       - id: meta
         uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
       - name: arm auto-merge for green dev/actions patch+minor
-        if: >-
-          steps.meta.outputs.update-type != 'version-update:semver-major' &&
-          steps.meta.outputs.alert-state == ''
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+          REPO: ${{ github.repository }}
         run: |
-          if echo "$DEPS" | jq -e 'all(.[]; .dependencyType == "direct:development" or .packageEcosystem == "github_actions" or .packageEcosystem == "github-actions")' >/dev/null; then
-            gh pr merge --auto --merge "$PR_URL"
-          else
+          set -euo pipefail
+          if ! echo "$DEPS" | jq -e 'all(.[]; .dependencyType == "direct:development" or .packageEcosystem == "github_actions" or .packageEcosystem == "github-actions")' >/dev/null; then
             echo "not all dev/actions deps; leaving for the engineer"
+            exit 0
           fi
+          if ! ALERT_PKGS=$(gh api --paginate "repos/${REPO}/dependabot/alerts?state=open&per_page=100" --jq '.[].dependency.package.name'); then
+            echo "alerts lookup failed; leaving for the engineer"
+            exit 0
+          fi
+          if ! UPDATED_PKGS=$(echo "$DEPS" | jq -r '.[].dependencyName'); then
+            echo "alerts lookup failed; leaving for the engineer"
+            exit 0
+          fi
+          while IFS= read -r pkg; do
+            [ -z "$pkg" ] && continue
+            if printf '%s\n' "$ALERT_PKGS" | grep -Fxq -- "$pkg"; then
+              echo "open Dependabot alert for ${pkg}; leaving for the engineer"
+              exit 0
+            fi
+          done <<< "$UPDATED_PKGS"
+          gh pr merge --auto --merge "$PR_URL"
