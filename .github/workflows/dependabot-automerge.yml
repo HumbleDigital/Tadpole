@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Humble Digital LLC
+
+name: dependabot-automerge
+on: pull_request
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2.5.0
+      - name: arm auto-merge for green dev/actions patch+minor
+        if: >-
+          steps.meta.outputs.update-type != 'version-update:semver-major' &&
+          steps.meta.outputs.alert-state == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          if echo "$DEPS" | jq -e 'all(.[]; .dependencyType == "direct:development" or .packageEcosystem == "github_actions" or .packageEcosystem == "github-actions")' >/dev/null; then
+            gh pr merge --auto --merge "$PR_URL"
+          else
+            echo "not all dev/actions deps; leaving for the engineer"
+          fi

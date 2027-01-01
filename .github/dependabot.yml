@@ -5,65 +5,65 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
+    target-branch: main
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
     groups:
-      npm-production:
-        applies-to: version-updates
+      production:
         dependency-type: production
-        patterns:
-          - "*"
         update-types:
-          - major
           - minor
           - patch
-      npm-development:
-        applies-to: version-updates
+      development:
         dependency-type: development
-        patterns:
-          - "*"
         update-types:
-          - major
           - minor
           - patch
-      npm-production-security:
-        applies-to: security-updates
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "vitest"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@vitest/coverage-v8"
+        update-types:
+          - "version-update:semver-major"
+  - package-ecosystem: npm
+    directory: "/src"
+    target-branch: main
+    schedule:
+      interval: weekly
+    groups:
+      production:
         dependency-type: production
-        patterns:
-          - "*"
         update-types:
-          - major
           - minor
           - patch
-      npm-development-security:
-        applies-to: security-updates
+      development:
         dependency-type: development
-        patterns:
-          - "*"
         update-types:
-          - major
           - minor
           - patch
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "vitest"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@vitest/coverage-v8"
+        update-types:
+          - "version-update:semver-major"
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: main
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
     groups:
       github-actions:
-        applies-to: version-updates
         patterns:
           - "*"
         update-types:
-          - major
-          - minor
-          - patch
-      github-actions-security:
-        applies-to: security-updates
-        patterns:
-          - "*"
-        update-types:
-          - major
           - minor
           - patch
