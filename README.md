@@ -80,7 +80,7 @@ tadpole watch <pool1> <pool2> --json
 - **Offline demo and replay.** Includes `tadpole demo` for offline verification plus optional raw event recording and `tadpole watch --replay <file>`.
 - **Optional pool discovery.** Lists pools for a token mint with `tadpole discover <mint>` when you supply your own SolanaTracker API key. Core commands never load that client or require a key.
 
-  Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is David Carolan's referral link.
+  Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is Scooby Carolan's referral link.
 
 - **CLI and TypeScript library.** Run `tadpole` from the terminal or import the strict TypeScript ESM library from `@humbledigital/tadpole` (`dist/index.js`, with subpath exports in `package.json`).
 

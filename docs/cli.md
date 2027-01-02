@@ -244,7 +244,7 @@ Pump.fun bonding curve accounts do not store the base mint. To run `decode` or `
 
 Lists liquidity pools for a token mint using SolanaTracker when you provide your own API key in `SOLANATRACKER_DATA_API_KEY`.
 
-Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is David Carolan's referral link.
+Need a key? [Sign up for SolanaTracker](https://www.solanatracker.io/r/mrmhjjzx). This is Scooby Carolan's referral link.
 
 ```bash
 tadpole discover <mint>
